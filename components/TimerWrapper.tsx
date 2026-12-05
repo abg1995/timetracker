@@ -7,11 +7,22 @@ import AddProject from "./AddProject";
 import { Folder, ClipboardList } from "lucide-react";
 
 type Project = { id: string; name: string; color: string };
+
+// Tipo que viene de la base de datos (duration_ms puede ser null)
 type Entry = {
   id: string;
   task: string;
   start_time: string;
   duration_ms: number | null;
+  project_id: string | null;
+};
+
+// Tipo que espera el Timer (duration_ms siempre es number)
+type TimeEntry = {
+  id: string;
+  task: string;
+  start_time: string;
+  duration_ms: number;
   project_id: string | null;
 };
 
@@ -22,7 +33,7 @@ export default function TimerWrapper({
   projects: Project[];
   entries: Entry[];
 }) {
-  const [activeEntry, setActiveEntry] = useState<Entry | null>(null);
+  const [activeEntry, setActiveEntry] = useState<TimeEntry | null>(null);
 
   useEffect(() => {
     const handleResume = (e: Event) => {
@@ -69,7 +80,10 @@ export default function TimerWrapper({
         <EntryList
           entries={entries}
           projects={projects}
-          onPlay={(entry) => setActiveEntry(entry)}
+          // ✅ AQUÍ ESTÁ EL FIX: Convertimos duration_ms null a 0 para que encaje con TimeEntry
+          onPlay={(entry) =>
+            setActiveEntry({ ...entry, duration_ms: entry.duration_ms || 0 })
+          }
         />
       </div>
     </>
