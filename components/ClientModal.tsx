@@ -45,10 +45,12 @@ export default function ClientModal({
   client,
   onClose,
   open,
+  onSaved,
 }: {
   client?: Client | null;
   onClose: () => void;
   open: boolean;
+  onSaved?: () => void;
 }) {
   const [name, setName] = useState(client?.name || "");
   const [email, setEmail] = useState(client?.email || "");
