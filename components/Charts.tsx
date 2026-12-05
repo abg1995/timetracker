@@ -12,6 +12,7 @@ import {
   Cell,
   Legend,
 } from "recharts";
+import { Timer, PieChart as PieIcon, Flame } from "lucide-react";
 
 type Entry = {
   id: string;
@@ -32,7 +33,6 @@ const formatMs = (ms: number) => {
 const formatHours = (ms: number) => `${(ms / 3600000).toFixed(2)}h`;
 
 export function DailyChart({ entries }: { entries: Entry[] }) {
-  // Agrupar por día
   const byDay: Record<string, number> = {};
   entries.forEach((e) => {
     const day = new Date(e.start_time).toLocaleDateString("es-ES", {
@@ -49,17 +49,19 @@ export function DailyChart({ entries }: { entries: Entry[] }) {
 
   return (
     <div className="bg-card p-6 rounded-xl shadow-sm border border-border">
-      <h3 className="text-lg font-semibold mb-4 text-foreground">
-        ⏱️ Tiempo por día
+      <h3 className="text-lg font-semibold mb-4 text-foreground flex items-center gap-2">
+        <Timer className="h-5 w-5 text-primary" /> Tiempo por día
       </h3>
       {data.length === 0 ? (
-        <p className="text-gray-400 text-center py-8">Sin datos</p>
+        <p className="text-muted-foreground text-center py-8">Sin datos</p>
       ) : (
         <ResponsiveContainer width="100%" height={250}>
           <BarChart data={data}>
             <XAxis dataKey="name" tick={{ fontSize: 12 }} />
             <YAxis tickFormatter={formatHours} tick={{ fontSize: 12 }} />
-            <Tooltip formatter={(value: number) => `${value.toFixed(2)}h`} />
+            <Tooltip
+              formatter={(value: any) => `${Number(value || 0).toFixed(2)}h`}
+            />
             <Bar dataKey="horas" fill="#d4c9a8" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
@@ -85,11 +87,11 @@ export function ProjectDonut({ entries }: { entries: Entry[] }) {
 
   return (
     <div className="bg-card p-6 rounded-xl shadow-sm border border-border">
-      <h3 className="text-lg font-semibold mb-4 text-foreground">
-        🥧 Distribución por proyecto
+      <h3 className="text-lg font-semibold mb-4 text-foreground flex items-center gap-2">
+        <PieIcon className="h-5 w-5 text-primary" /> Distribución por proyecto
       </h3>
       {data.length === 0 ? (
-        <p className="text-gray-400 text-center py-8">Sin datos</p>
+        <p className="text-muted-foreground text-center py-8">Sin datos</p>
       ) : (
         <ResponsiveContainer width="100%" height={250}>
           <PieChart>
@@ -106,7 +108,7 @@ export function ProjectDonut({ entries }: { entries: Entry[] }) {
               ))}
             </Pie>
             <Legend />
-            <Tooltip formatter={(value: number) => `${value}h`} />
+            <Tooltip formatter={(value: any) => `${value}h`} />
           </PieChart>
         </ResponsiveContainer>
       )}
@@ -129,12 +131,12 @@ export function TopTasks({ entries }: { entries: Entry[] }) {
   const max = sorted[0]?.ms || 1;
 
   return (
-    <div className=" bg-card p-6 rounded-xl shadow-sm border border-border">
-      <h3 className="text-lg font-semibold mb-4 text-foreground">
-        🔥 Top 5 tareas
+    <div className="bg-card p-6 rounded-xl shadow-sm border border-border">
+      <h3 className="text-lg font-semibold mb-4 text-foreground flex items-center gap-2">
+        <Flame className="h-5 w-5 text-primary" /> Top 5 tareas
       </h3>
       {sorted.length === 0 ? (
-        <p className="text-gray-400 text-center py-8">Sin datos</p>
+        <p className="text-muted-foreground text-center py-8">Sin datos</p>
       ) : (
         <div className="space-y-3">
           {sorted.map((t, i) => {
@@ -142,16 +144,16 @@ export function TopTasks({ entries }: { entries: Entry[] }) {
             return (
               <div key={i}>
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="font-medium text-gray-700 truncate">
+                  <span className="font-medium text-foreground truncate">
                     {t.name}
                   </span>
-                  <span className="font-mono text-gray-600">
+                  <span className="font-mono text-muted-foreground">
                     {formatMs(t.ms)}
                   </span>
                 </div>
-                <div className="w-full bg-gray-100 rounded-full h-2">
+                <div className="w-full bg-muted rounded-full h-2">
                   <div
-                    className="bg-blue-500 h-2 rounded-full transition-all"
+                    className="bg-primary h-2 rounded-full transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
