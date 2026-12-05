@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, X, Info } from "lucide-react";
+import { CheckCircle2, XCircle, Info, AlertTriangle } from "lucide-react";
 
 type Toast = {
   id: number;
   message: string;
-  type: "success" | "error" | "info";
+  type: "success" | "error" | "info" | "warning";
 };
 
 let addToastFn:
-  | ((message: string, type?: "success" | "error" | "info") => void)
+  | ((message: string, type?: "success" | "error" | "info" | "warning") => void)
   | null = null;
 
 export function showToast(
   message: string,
-  type: "success" | "error" | "info" = "info",
+  type: "success" | "error" | "info" | "warning" = "info",
 ) {
   addToastFn?.(message, type);
 }
@@ -37,8 +37,9 @@ export default function ToastContainer() {
   }, []);
 
   const config = {
-    success: { bg: "bg-emerald-600", Icon: Check },
-    error: { bg: "bg-red-600", Icon: X },
+    success: { bg: "bg-emerald-600", Icon: CheckCircle2 },
+    error: { bg: "bg-red-600", Icon: XCircle },
+    warning: { bg: "bg-yellow-600", Icon: AlertTriangle },
     info: { bg: "bg-blue-600", Icon: Info },
   };
 
@@ -49,10 +50,10 @@ export default function ToastContainer() {
         return (
           <div
             key={toast.id}
-            className={`${bg} text-white px-4 py-3 rounded-lg shadow-lg animate-slide-in max-w-sm flex items-center gap-2`}
+            className={`${bg} text-white px-4 py-3 rounded-lg shadow-lg animate-in fade-in slide-in-from-top-5 max-w-sm flex items-center gap-3`}
           >
-            <Icon className="h-4 w-4 flex-shrink-0" />
-            {toast.message}
+            <Icon className="h-5 w-5 flex-shrink-0" />
+            <span className="text-sm font-medium">{toast.message}</span>
           </div>
         );
       })}

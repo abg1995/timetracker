@@ -3,6 +3,15 @@
 import { useState } from "react";
 import { deleteAccount } from "@/app/actions";
 import { useRouter } from "next/navigation";
+import { showToast } from "@/components/Toast";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { AlertTriangle, Trash2 } from "lucide-react";
 
 export default function DangerZone() {
@@ -12,55 +21,44 @@ export default function DangerZone() {
   const handleDelete = async () => {
     if (
       !confirm(
-        "⚠️ ¿ESTÁS SEGURO? Esta acción es IRREVERSIBLE. Se borrará tu cuenta y TODOS tus datos (proyectos, clientes y registros de tiempo).",
+        "¿ESTÁS SEGURO? Esta acción es irreversible. Se borrará tu cuenta y TODOS tus datos (proyectos, clientes, registros de tiempo).",
       )
     ) {
       return;
     }
+
     setLoading(true);
     try {
       await deleteAccount();
       router.push("/login");
     } catch (err) {
-      alert("❌ Error al eliminar la cuenta");
+      showToast("Error al eliminar la cuenta", "error");
       setLoading(false);
     }
   };
 
   return (
-    <div
-      className="rounded-xl border-2 p-6"
-      style={{
-        borderColor: "#ef4444",
-        backgroundColor: "rgba(239, 68, 68, 0.08)",
-      }}
-    >
-      <h2
-        className="flex items-center gap-2 text-xl font-bold mb-2"
-        style={{ color: "#ef4444" }}
-      >
-        <AlertTriangle className="h-6 w-6" /> Danger Zone
-      </h2>
-      <p className="text-sm mb-4" style={{ color: "#fca5a5" }}>
-        Esta acción es <strong>irreversible</strong>. Se eliminarán{" "}
-        <strong>todos tus proyectos, clientes y registros de tiempo</strong>, y
-        tu cuenta será borrada permanentemente.
-      </p>
-      <button
-        onClick={handleDelete}
-        disabled={loading}
-        className="flex items-center gap-2 px-5 py-3 rounded-lg font-bold text-white transition disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{ backgroundColor: "#dc2626" }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.backgroundColor = "#b91c1c")
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.backgroundColor = "#dc2626")
-        }
-      >
-        <Trash2 className="h-5 w-5" />
-        {loading ? "Eliminando..." : "Eliminar mi cuenta y todos mis datos"}
-      </button>
-    </div>
+    <Card className="border-destructive">
+      <CardHeader>
+        <CardTitle className="text-destructive flex items-center gap-2">
+          <AlertTriangle className="h-5 w-5" /> Danger Zone
+        </CardTitle>
+        <CardDescription className="text-muted-foreground">
+          This action is irreversible. All your projects, clients, and time
+          entries will be permanently deleted.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button
+          variant="destructive"
+          onClick={handleDelete}
+          disabled={loading}
+          className="gap-2"
+        >
+          <Trash2 className="h-4 w-4" />
+          {loading ? "Eliminando..." : "Eliminar mi cuenta y todos mis datos"}
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

@@ -2,7 +2,7 @@ import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import TimerWrapper from "@/components/TimerWrapper";
 import { getProjects } from "./actions";
-import { Hand } from "lucide-react";
+import { LogOut, Hand } from "lucide-react";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -28,8 +28,8 @@ export default async function Home() {
           <Hand className="h-6 w-6 text-primary" /> Hola, {user.email}
         </h1>
         <form action="/auth/signout" method="post">
-          <button className="text-sm text-red-600 hover:text-red-800">
-            Cerrar sesión
+          <button className="text-sm text-muted-foreground hover:text-destructive flex items-center gap-2 transition">
+            <LogOut className="h-4 w-4" /> Cerrar sesión
           </button>
         </form>
       </header>

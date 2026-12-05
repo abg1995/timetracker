@@ -38,7 +38,7 @@ export default function TimerWrapper({
     <>
       <Timer projects={projects} activeEntry={activeEntry} />
 
-      <div className="max-w-2xl mx-auto mt-10">
+      <div className="max-w-3xl mx-auto mt-10">
         <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
           <Folder className="h-5 w-5 text-primary" /> Proyectos
         </h2>
@@ -49,7 +49,7 @@ export default function TimerWrapper({
             {projects.map((p) => (
               <span
                 key={p.id}
-                className="flex items-center gap-2 bg-card px-3 py-1 rounded-full border text-sm"
+                className="flex items-center gap-2 bg-card px-3 py-1 rounded-full border border-border text-sm text-foreground"
               >
                 <span
                   className="w-3 h-3 rounded-full"
@@ -62,7 +62,7 @@ export default function TimerWrapper({
         )}
       </div>
 
-      <div className="max-w-2xl mx-auto mt-12">
+      <div className="max-w-3xl mx-auto mt-12 mb-20">
         <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
           <ClipboardList className="h-5 w-5 text-primary" /> Registros Recientes
         </h2>
