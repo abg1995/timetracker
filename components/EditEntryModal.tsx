@@ -26,7 +26,7 @@ type Entry = {
   id: string;
   task: string;
   start_time: string;
-  duration_ms: number;
+  duration_ms: number | null;
   project_id: string | null;
 };
 
@@ -65,7 +65,7 @@ export default function EditEntryModal({
     setLoading(true);
     try {
       const [h, m, s] = duration.split(":").map(Number);
-      const durationMs = (h * 3600 + m * 60 + s) * 1000;
+      const durationMs = entry.duration_ms || 0;
       const startISO = new Date(startTime).toISOString();
 
       await updateTimeEntry(entry.id, {
