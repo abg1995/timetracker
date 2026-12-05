@@ -60,7 +60,7 @@ export function DailyChart({ entries }: { entries: Entry[] }) {
             <XAxis dataKey="name" tick={{ fontSize: 12 }} />
             <YAxis tickFormatter={formatHours} tick={{ fontSize: 12 }} />
             <Tooltip
-              formatter={(value: any) => `${Number(value || 0).toFixed(2)}h`}
+              formatter={(value: number) => `${Number(value || 0).toFixed(2)}h`}
             />
             <Bar dataKey="horas" fill="#d4c9a8" radius={[4, 4, 0, 0]} />
           </BarChart>
@@ -108,7 +108,7 @@ export function ProjectDonut({ entries }: { entries: Entry[] }) {
               ))}
             </Pie>
             <Legend />
-            <Tooltip formatter={(value: any) => `${value}h`} />
+            <Tooltip formatter={(value: number) => `${value}h`} />
           </PieChart>
         </ResponsiveContainer>
       )}
