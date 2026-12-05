@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <style>
+      .bg { fill: #1e3a5f; }
+      .line { fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .line-thin { fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; }
+      .fill-white { fill: #ffffff; }
+      .accent { fill: #ec4899; }
+    </style>
+  </defs>
+  
+  <!-- Fondo circular -->
+  <circle class="bg" cx="256" cy="256" r="250"/>
+  <circle class="line" cx="256" cy="256" r="240" stroke-width="6"/>
+  
+  <!-- Olas en la base -->
+  <path class="line" d="M 60 380 Q 100 360 140 380 T 220 380 T 300 380 T 380 380 T 452 380" stroke-width="5"/>
+  <path class="line" d="M 60 410 Q 100 390 140 410 T 220 410 T 300 410 T 380 410 T 452 410" stroke-width="3"/>
+  
+  <!-- Rama de olivo izquierda -->
+  <path class="line" d="M 120 380 Q 100 300 110 220 Q 120 160 160 120" stroke-width="4"/>
+  <ellipse class="line" cx="100" cy="320" rx="12" ry="6" transform="rotate(-30 100 320)"/>
+  <ellipse class="line" cx="95" cy="280" rx="12" ry="6" transform="rotate(-45 95 280)"/>
+  <ellipse class="line" cx="105" cy="240" rx="12" ry="6" transform="rotate(-60 105 240)"/>
+  <ellipse class="line" cx="125" cy="200" rx="12" ry="6" transform="rotate(-75 125 200)"/>
+  <ellipse class="line" cx="150" cy="160" rx="12" ry="6" transform="rotate(-85 150 160)"/>
+  <path class="line" d="M 110 340 Q 80 330 70 310 Q 90 320 110 340"/>
+  <path class="line" d="M 105 300 Q 75 290 65 270 Q 85 280 105 300"/>
+  <path class="line" d="M 115 260 Q 85 250 75 230 Q 95 240 115 260"/>
+  <path class="line" d="M 135 220 Q 105 210 95 190 Q 115 200 135 220"/>
+  <path class="line" d="M 155 180 Q 125 170 115 150 Q 135 160 155 180"/>
+  
+  <!-- Flores derecha -->
+  <path class="line" d="M 400 380 Q 420 300 410 220 Q 400 160 370 130" stroke-width="4"/>
+  <circle class="accent" cx="390" cy="180" r="18"/>
+  <circle class="fill-white" cx="390" cy="180" r="6"/>
+  <circle class="accent" cx="375" cy="165" r="14"/>
+  <circle class="accent" cx="405" cy="165" r="14"/>
+  <circle class="accent" cx="375" cy="195" r="14"/>
+  <circle class="accent" cx="405" cy="195" r="14"/>
+  <circle class="accent" cx="420" cy="240" r="16"/>
+  <circle class="fill-white" cx="420" cy="240" r="5"/>
+  <circle class="accent" cx="408" cy="228" r="12"/>
+  <circle class="accent" cx="432" cy="228" r="12"/>
+  <circle class="accent" cx="408" cy="252" r="12"/>
+  <circle class="accent" cx="432" cy="252" r="12"/>
+  <circle class="accent" cx="380" cy="130" r="10"/>
+  <circle class="fill-white" cx="380" cy="130" r="3"/>
+  <path class="line" d="M 410 340 Q 440 330 450 310 Q 430 320 410 340"/>
+  <path class="line" d="M 415 300 Q 445 290 455 270 Q 435 280 415 300"/>
+  <path class="line" d="M 405 260 Q 435 250 445 230 Q 425 240 405 260"/>
+  
+  <!-- Red de nodos -->
+  <circle class="fill-white" cx="256" cy="180" r="6"/>
+  <circle class="fill-white" cx="200" cy="220" r="5"/>
+  <circle class="fill-white" cx="312" cy="220" r="5"/>
+  <circle class="fill-white" cx="180" cy="280" r="4"/>
+  <circle class="fill-white" cx="332" cy="280" r="4"/>
+  <line class="line-thin" x1="256" y1="180" x2="200" y2="220"/>
+  <line class="line-thin" x1="256" y1="180" x2="312" y2="220"/>
+  <line class="line-thin" x1="200" y1="220" x2="180" y2="280"/>
+  <line class="line-thin" x1="312" y1="220" x2="332" y2="280"/>
+  <line class="line-thin" x1="200" y1="220" x2="312" y2="220"/>
+  <line class="line-thin" x1="180" y1="280" x2="332" y2="280"/>
+  
+  <!-- Reloj central -->
+  <circle class="bg" cx="256" cy="256" r="55"/>
+  <circle class="line" cx="256" cy="256" r="55" stroke-width="5"/>
+  <line class="line" x1="256" y1="210" x2="256" y2="218" stroke-width="3"/>
+  <line class="line" x1="256" y1="294" x2="256" y2="302" stroke-width="3"/>
+  <line class="line" x1="210" y1="256" x2="218" y2="256" stroke-width="3"/>
+  <line class="line" x1="294" y1="256" x2="302" y2="256" stroke-width="3"/>
+  <line class="line" x1="256" y1="256" x2="256" y2="225" stroke-width="4"/>
+  <line class="line" x1="256" y1="256" x2="280" y2="245" stroke-width="3"/>
+  <circle class="fill-white" cx="256" cy="256" r="4"/>
+  
+  <!-- Brújula abajo -->
+  <circle class="bg" cx="256" cy="400" r="40"/>
+  <circle class="line" cx="256" cy="400" r="40" stroke-width="4"/>
+  <circle class="line" cx="256" cy="400" r="30" stroke-width="1"/>
+  <path class="fill-white" d="M 256 370 L 262 400 L 256 430 L 250 400 Z"/>
+  <path class="accent" d="M 256 370 L 262 400 L 256 400 Z"/>
+  <circle class="fill-white" cx="256" cy="400" r="5"/>
+  
+  <!-- Letras cardinales REPOSICIONADAS (más lejos del círculo) -->
+  <text x="256" y="348" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold" font-family="sans-serif">N</text>
+  <text x="256" y="462" text-anchor="middle" fill="#ffffff" font-size="11" font-family="sans-serif">S</text>
+  <text x="200" y="405" text-anchor="middle" fill="#ffffff" font-size="11" font-family="sans-serif">W</text>
+  <text x="312" y="405" text-anchor="middle" fill="#ffffff" font-size="11" font-family="sans-serif">E</text>
+</svg>

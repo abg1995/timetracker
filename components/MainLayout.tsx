@@ -1,0 +1,32 @@
+"use client";
+
+import Sidebar from "./Sidebar";
+import { usePathname } from "next/navigation";
+
+export default function MainLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const isAuthPage = pathname === "/login";
+
+  if (isAuthPage) {
+    return (
+      // Usamos bg-background en lugar de bg-[#f8fafc]
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    // Usamos bg-background en lugar de bg-[#f8fafc]
+    <div className="flex min-h-screen bg-background text-foreground">
+      <Sidebar />
+      <main className="flex-1 p-4 lg:p-8 overflow-y-auto pt-16 lg:pt-0">
+        {children}
+      </main>
+    </div>
+  );
+}
