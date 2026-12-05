@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { updateTimeEntry, deleteTimeEntry } from "@/app/actions";
 import { useRouter } from "next/navigation";
+import { showToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -65,7 +66,8 @@ export default function EditEntryModal({
     setLoading(true);
     try {
       const [h, m, s] = duration.split(":").map(Number);
-      const durationMs = entry.duration_ms || 0;
+      // ✅ FIX: Calcular la nueva duración desde el input, no desde entry.duration_ms
+      const durationMs = (h * 3600 + m * 60 + s) * 1000;
       const startISO = new Date(startTime).toISOString();
 
       await updateTimeEntry(entry.id, {
@@ -77,10 +79,11 @@ export default function EditEntryModal({
           new Date(startISO).getTime() + durationMs,
         ).toISOString(),
       });
+      showToast("Registro actualizado", "success");
       router.refresh();
       onClose();
     } catch (e) {
-      alert("Error al actualizar");
+      showToast("Error al actualizar", "error");
     }
     setLoading(false);
   };
@@ -89,10 +92,11 @@ export default function EditEntryModal({
     if (confirm("¿Seguro que quieres borrar este registro?")) {
       try {
         await deleteTimeEntry(entry.id);
+        showToast("Registro eliminado", "success");
         router.refresh();
         onClose();
       } catch (e) {
-        alert("Error al borrar");
+        showToast("Error al borrar", "error");
       }
     }
   };
