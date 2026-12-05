@@ -78,6 +78,7 @@ export default function ClientModal({
         await addClient({ name, email, address, notes, currency });
       }
       router.refresh();
+      if (onSaved) onSaved();
       onClose();
     } catch (err) {
       showToast("Error al guardar cliente", "error");
