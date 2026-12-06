@@ -30,7 +30,7 @@ const formatMs = (ms: number) => {
   return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
 
-const formatHours = (ms: number) => `${(ms / 3600000).toFixed(2)}h`;
+const formatHourTick = (hours: number) => `${hours}h`;
 
 export function DailyChart({ entries }: { entries: Entry[] }) {
   const byDay: Record<string, number> = {};
@@ -58,9 +58,9 @@ export function DailyChart({ entries }: { entries: Entry[] }) {
         <ResponsiveContainer width="100%" height={250}>
           <BarChart data={data}>
             <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-            <YAxis tickFormatter={formatHours} tick={{ fontSize: 12 }} />
+            <YAxis tickFormatter={formatHourTick} tick={{ fontSize: 12 }} />
             <Tooltip
-              formatter={(value: number) => `${Number(value || 0).toFixed(2)}h`}
+              formatter={(value) => (typeof value === "number" ? `${value.toFixed(2)}h` : value)}
             />
             <Bar dataKey="horas" fill="#d4c9a8" radius={[4, 4, 0, 0]} />
           </BarChart>
@@ -108,7 +108,7 @@ export function ProjectDonut({ entries }: { entries: Entry[] }) {
               ))}
             </Pie>
             <Legend />
-            <Tooltip formatter={(value: number) => `${value}h`} />
+            <Tooltip formatter={(value) => (typeof value === "number" ? `${value}h` : value)} />
           </PieChart>
         </ResponsiveContainer>
       )}

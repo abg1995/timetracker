@@ -176,6 +176,7 @@ export default function ClientsPage() {
         client={editingClient}
         open={modalOpen}
         onClose={handleCloseModal}
+        onSaved={fetchClients}
       />
     </div>
   );
