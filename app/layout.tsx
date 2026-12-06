@@ -21,6 +21,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="dark">
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#3b82f6" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
         style={{
@@ -30,6 +35,24 @@ export default function RootLayout({
       >
         <MainLayout>{children}</MainLayout>
         <ToastContainer />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js').then(
+            function(registration) {
+              console.log('SW registered: ', registration);
+            },
+            function(err) {
+              console.log('SW registration failed: ', err);
+            }
+          );
+        });
+      }
+    `,
+          }}
+        />
       </body>
     </html>
   );
