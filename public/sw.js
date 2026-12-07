@@ -1,19 +1,44 @@
-const CACHE_NAME = "mytracker-v1";
-const urlsToCache = ["/", "/login", "/dashboard"];
+const CACHE_NAME = "mytracker-v2";
 
-// Instalar el Service Worker y cachear recursos básicos
-self.addEventListener("install", (event) => {
+// 1. Al instalar: NO cacheamos el HTML, solo dejamos que el SW tome control
+self.addEventListener("install", () => self.skipWaiting());
+
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(urlsToCache)),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
   );
 });
 
-// Interceptar peticiones de red
+// 2. Estrategia: HTML = network-first, assets = cache-first
 self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+
+  // Peticiones de navegación (HTML) → siempre red, con fallback a caché si offline
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match("/offline.html")),
+    );
+    return;
+  }
+
+  // Assets estáticos (CSS, JS, imágenes con hash) → cache-first
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      // Si está en caché, úsalo. Si no, ve a la red.
-      return response || fetch(event.request);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(event.request);
+      if (cached) return cached;
+      const fresh = await fetch(event.request);
+      // Solo cachear respuestas OK de nuestro dominio
+      if (fresh.ok && url.origin === self.location.origin) {
+        cache.put(event.request, fresh.clone());
+      }
+      return fresh;
     }),
   );
 });
