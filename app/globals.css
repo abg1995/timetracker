@@ -22,8 +22,8 @@
 /* Estilos base */
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  background-color: var(--color-background);
-  color: var(--color-text);
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 /* Scrollbar personalizado */
@@ -101,48 +101,48 @@ body {
 }
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222 47% 11%;
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --primary: 217 91% 60%; /* Azul vivo #3b82f6 */
-  --primary-foreground: 0 0% 100%;
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 222 47% 11%;
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
-  --accent: 330 81% 60%; /* Buganvilla #ec4899 */
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%; /* Rojo #ef4444 */
-  --destructive-foreground: 0 0% 100%;
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 217 91% 60%;
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(222 47% 11%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(222 47% 11%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(222 47% 11%);
+  --primary: hsl(217 91% 60%); /* Azul vivo #3b82f6 */
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(210 40% 96%);
+  --secondary-foreground: hsl(222 47% 11%);
+  --muted: hsl(210 40% 96%);
+  --muted-foreground: hsl(215 16% 47%);
+  --accent: hsl(330 81% 60%); /* Buganvilla #ec4899 */
+  --accent-foreground: hsl(0 0% 100%);
+  --destructive: hsl(0 84% 60%); /* Rojo #ef4444 */
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(214 32% 91%);
+  --input: hsl(214 32% 91%);
+  --ring: hsl(217 91% 60%);
   --radius: 0.75rem;
 }
 
 .dark {
-  --background: 222 47% 8%; /* Azul marino muy oscuro (casi negro) */
-  --foreground: 210 40% 98%; /* Texto blanco roto */
-  --card: 222 47% 12%; /* Tarjetas azul marino un poco más claro */
-  --card-foreground: 210 40% 98%;
-  --popover: 222 47% 12%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 217 91% 60%; /* Tu azul vivo #3b82f6 */
-  --primary-foreground: 0 0% 100%;
-  --secondary: 217 33% 17%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 330 81% 60%; /* Tu buganvilla #ec4899 */
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 63% 31%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217 33% 17%;
-  --input: 217 33% 17%;
-  --ring: 224 76% 48%;
+  --background: hsl(222 47% 8%); /* Azul marino muy oscuro (casi negro) */
+  --foreground: hsl(210 40% 98%); /* Texto blanco roto */
+  --card: hsl(222 47% 12%); /* Tarjetas azul marino un poco más claro */
+  --card-foreground: hsl(210 40% 98%);
+  --popover: hsl(222 47% 12%);
+  --popover-foreground: hsl(210 40% 98%);
+  --primary: hsl(217 91% 60%); /* Tu azul vivo #3b82f6 */
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(217 33% 17%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --muted: hsl(217 33% 17%);
+  --muted-foreground: hsl(215 20% 65%);
+  --accent: hsl(330 81% 60%); /* Tu buganvilla #ec4899 */
+  --accent-foreground: hsl(0 0% 100%);
+  --destructive: hsl(0 63% 31%);
+  --destructive-foreground: hsl(210 40% 98%);
+  --border: hsl(217 33% 17%);
+  --input: hsl(217 33% 17%);
+  --ring: hsl(224 76% 48%);
   --radius: 0.75rem;
 }
 
