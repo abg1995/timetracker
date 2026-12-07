@@ -27,11 +27,8 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/icon-192.png" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
-        style={{
-          backgroundColor: "hsl(222, 47%, 8%)",
-          color: "hsl(210, 40%, 98%)",
-        }}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        style={{ backgroundColor: "#0f172a" }}
       >
         <MainLayout>{children}</MainLayout>
         <ToastContainer />

@@ -52,7 +52,7 @@ export default function Sidebar() {
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 z-40
-          w-64 bg-card border-r border-border min-h-screen p-6 flex flex-col
+          w-64 bg-[#0f172a] border-r border-border min-h-screen p-6 flex flex-col
           transform transition-transform duration-300
           ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
