@@ -92,44 +92,6 @@ export default function ReportsPage() {
     });
   }, [entries, filter, customFrom, customTo]);
 
-  // Calcular fechas del rango para el PDF
-  const { dateFromLabel, dateToLabel } = useMemo(() => {
-    const now = new Date();
-    let from = new Date();
-    let to = new Date();
-
-    if (filter === "today") {
-      from.setHours(0, 0, 0, 0);
-      to.setHours(23, 59, 59, 999);
-    } else if (filter === "week") {
-      const day = now.getDay() || 7;
-      from.setDate(now.getDate() - day + 1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "month") {
-      from.setDate(1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "year") {
-      from.setMonth(0, 1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "custom" && customFrom && customTo) {
-      from = new Date(customFrom);
-      to = new Date(customTo);
-      to.setHours(23, 59, 59, 999);
-    }
-
-    const formatDate = (d: Date) =>
-      d.toLocaleDateString("es-ES", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      });
-
-    return {
-      dateFromLabel: formatDate(from),
-      dateToLabel: formatDate(to),
-    };
-  }, [filter, customFrom, customTo]);
-
   //////
   // Calcular fechas del rango para el PDF
   const { dateFromLabel, dateToLabel } = useMemo(() => {
