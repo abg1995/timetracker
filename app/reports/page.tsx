@@ -1,13 +1,11 @@
 "use client";
 import dynamic from "next/dynamic";
-import { Button } from "@/components/ui/button";
-
 const ExportPDFButton = dynamic(() => import("@/components/ExportPDFButton"), {
   ssr: false,
   loading: () => (
-    <Button variant="outline" disabled>
+    <span className="inline-flex items-center gap-2 px-4 py-2 text-sm border border-border rounded-md text-muted-foreground">
       Cargando PDF...
-    </Button>
+    </span>
   ),
 });
 import { FileDown } from "lucide-react";
