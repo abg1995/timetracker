@@ -1,5 +1,7 @@
 "use client";
-
+import { PDFDownloadLink } from "@react-pdf/renderer";
+import ReportPDF from "@/components/ReportPDF";
+import { FileDown } from "lucide-react";
 import { useState, useEffect, useMemo } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -149,6 +151,23 @@ export default function ReportsPage() {
         <Button onClick={exportCSV} variant="outline" className="gap-2">
           <Download className="h-4 w-4" /> Exportar CSV
         </Button>
+        <PDFDownloadLink
+          document={
+            <ReportPDF
+              entries={filteredEntries}
+              dateFrom={dateFromLabel}
+              dateTo={dateToLabel}
+            />
+          }
+          fileName={`report-${filter}.pdf`}
+        >
+          {({ loading }) => (
+            <Button variant="outline" className="gap-2" disabled={loading}>
+              <FileDown className="h-4 w-4" />
+              {loading ? "Generando..." : "Exportar PDF"}
+            </Button>
+          )}
+        </PDFDownloadLink>
       </div>
 
       {/* Filtros */}
