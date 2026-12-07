@@ -1,4 +1,6 @@
 "use client";
+export const dynamic = "force-dynamic"; // ← AÑADIR ESTA LÍNEA
+
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import ReportPDF from "@/components/ReportPDF";
 import { FileDown } from "lucide-react";
