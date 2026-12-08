@@ -92,7 +92,7 @@ export default function EntryList({
                     e.stopPropagation();
                     onPlay(entry);
                   }}
-                  className="opacity-0 group-hover:opacity-100 transition text-green-500 hover:text-green-600 hover:bg-green-500/10"
+                  className="opacity-100 [@media(min-width:48rem)_and_(hover:hover)_and_(pointer:fine)_and_(not_(any-pointer:coarse))]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition text-green-500 hover:text-green-600 hover:bg-green-500/10"
                   title="Reanudar desde aquí"
                 >
                   <Play className="h-4 w-4" />
