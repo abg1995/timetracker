@@ -24,7 +24,7 @@ export default function MainLayout({
     // Usamos bg-background en lugar de bg-[#f8fafc]
     <div className="flex min-h-screen bg-background text-foreground">
       <Sidebar />
-      <main className="flex-1 p-4 lg:p-8 overflow-y-auto pt-16 lg:pt-0">
+      <main className="min-w-0 flex-1 p-4 lg:p-8 overflow-y-auto pt-16 lg:pt-0">
         {children}
       </main>
     </div>

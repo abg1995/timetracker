@@ -60,13 +60,13 @@ export default function TimerWrapper({
             {projects.map((p) => (
               <span
                 key={p.id}
-                className="flex items-center gap-2 bg-card px-3 py-1 rounded-full border border-border text-sm text-foreground"
+                className="flex max-w-full items-center gap-2 bg-card px-3 py-1 rounded-full border border-border text-sm text-foreground"
               >
                 <span
-                  className="w-3 h-3 rounded-full"
+                  className="w-3 h-3 shrink-0 rounded-full"
                   style={{ backgroundColor: p.color }}
                 />
-                {p.name}
+                <span className="min-w-0 wrap-anywhere">{p.name}</span>
               </span>
             ))}
           </div>

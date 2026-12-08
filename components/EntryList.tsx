@@ -55,17 +55,17 @@ export default function EntryList({
           return (
             <Card
               key={entry.id}
-              className="p-4 flex justify-between items-center group hover:border-primary/50 transition cursor-pointer"
+              className="group items-stretch justify-between gap-2 p-4 sm:flex-row sm:items-center hover:border-primary/50 transition cursor-pointer"
               onClick={() => setEditingEntry(entry)}
             >
-              <div className="flex items-center gap-3 flex-1">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 {project && (
                   <div
                     className="w-3 h-3 rounded-full flex-shrink-0"
                     style={{ backgroundColor: project.color }}
                   />
                 )}
-                <div>
+                <div className="min-w-0 wrap-anywhere">
                   <p className="font-medium text-foreground">{entry.task}</p>
                   <p className="text-xs text-muted-foreground">
                     {project ? project.name : "Sin proyecto"} •{" "}
@@ -79,7 +79,7 @@ export default function EntryList({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex shrink-0 flex-wrap items-center gap-3 sm:justify-end">
                 <div className="text-lg font-mono font-bold text-primary tabular-nums">
                   {formatDuration(entry.duration_ms)}
                 </div>

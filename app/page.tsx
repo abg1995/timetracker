@@ -23,12 +23,13 @@ export default async function Home() {
 
   return (
     <div>
-      <header className="flex justify-between items-center mb-8">
-        <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-          <Hand className="h-6 w-6 text-primary" /> Hola, {user.email}
+      <header className="mb-8 flex flex-wrap items-start justify-between gap-3 sm:items-center">
+        <h1 className="flex min-w-0 basis-full items-start gap-2 text-xl font-bold text-foreground sm:basis-auto sm:flex-1 sm:text-2xl">
+          <Hand className="size-6 shrink-0 text-primary" />
+          <span className="min-w-0 wrap-anywhere">Hola, {user.email}</span>
         </h1>
-        <form action="/auth/signout" method="post">
-          <button className="text-sm text-muted-foreground hover:text-destructive flex items-center gap-2 transition">
+        <form action="/auth/signout" method="post" className="shrink-0">
+          <button className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm text-foreground transition hover:bg-muted">
             <LogOut className="h-4 w-4" /> Cerrar sesión
           </button>
         </form>

@@ -119,7 +119,7 @@ export default function Calendar({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
           <CalendarIcon className="h-8 w-8" /> Calendar
         </h1>
@@ -145,9 +145,9 @@ export default function Calendar({
       </div>
 
       <Card>
-        <CardContent className="p-0">
+        <CardContent className="min-w-0 overflow-x-auto overscroll-x-contain p-0" tabIndex={0} role="region" aria-label="Calendario semanal">
           {/* Cabecera de días */}
-          <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b border-border bg-muted">
+          <div className="grid grid-cols-[60px_repeat(7,minmax(0,1fr))] min-w-[40rem] border-b border-border bg-muted">
             <div className="p-2"></div>
             {weekDays.map((day, i) => (
               <div key={i} className="p-3 text-center border-l border-border">
@@ -165,7 +165,7 @@ export default function Calendar({
           </div>
 
           {/* Timeline */}
-          <div className="grid grid-cols-[60px_repeat(7,1fr)] relative overflow-x-auto">
+          <div className="grid grid-cols-[60px_repeat(7,minmax(0,1fr))] min-w-[40rem] relative">
             {/* Columna de horas */}
             <div className="border-r border-border bg-muted/50">
               {hours.map((h) => (

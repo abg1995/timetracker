@@ -66,17 +66,17 @@ export default function AddProject() {
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="w-10 h-10 rounded cursor-pointer border-0 bg-card"
+            className="w-10 h-10 shrink-0 rounded cursor-pointer border-0 bg-card"
           />
           <Input
             type="text"
             placeholder="Nombre del proyecto"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="flex-1 min-w-[200px]"
+            className="min-w-0 flex-1"
           />
           <Select value={clientId} onValueChange={setClientId}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full max-w-full sm:w-[180px]">
               <SelectValue placeholder="-- Sin Cliente --" />
             </SelectTrigger>
             <SelectContent>

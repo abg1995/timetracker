@@ -267,9 +267,9 @@ export default function Timer({
 
   return (
     <Card className="max-w-3xl mx-auto" suppressHydrationWarning>
-      <CardContent className="p-6">
+      <CardContent className="p-3 sm:p-6">
         {/* Toggle de modo */}
-        <div className="flex gap-2 mb-6 border-b border-border pb-4">
+        <div className="flex flex-wrap gap-2 mb-6 border-b border-border pb-4">
           <Button
             variant={mode === "stopwatch" ? "default" : "ghost"}
             onClick={() => setMode("stopwatch")}
@@ -301,7 +301,7 @@ export default function Timer({
             onValueChange={setSelectedProjectId}
             disabled={isRunning}
           >
-            <SelectTrigger>
+            <SelectTrigger className="max-w-full">
               <SelectValue placeholder="-- Sin Proyecto --" />
             </SelectTrigger>
             <SelectContent>
@@ -315,18 +315,18 @@ export default function Timer({
 
           {mode === "stopwatch" ? (
             <div
-              className="flex items-center justify-between gap-4 mt-4 p-4 bg-muted rounded-lg"
+              className="mt-4 flex flex-col items-center gap-3 rounded-lg bg-muted p-3 sm:flex-row sm:flex-wrap sm:justify-between sm:p-4"
               suppressHydrationWarning
             >
-              <div className="text-5xl font-mono font-bold text-foreground tabular-nums">
+              <div className="flex min-w-0 max-w-full flex-wrap items-center justify-center gap-2 font-mono text-3xl font-bold tabular-nums text-foreground sm:text-5xl">
                 {formatTime(elapsedTime)}
                 {isPaused && (
-                  <span className="text-sm text-yellow-500 ml-2 align-middle">
+                  <span className="text-sm text-yellow-500">
                     (PAUSADO)
                   </span>
                 )}
               </div>
-              <div className="flex gap-2">
+              <div className="flex w-full flex-wrap justify-center gap-2 sm:w-auto">
                 {!isRunning ? (
                   <Button
                     onClick={handleStartStopwatch}
@@ -341,15 +341,14 @@ export default function Timer({
                       onClick={handleResume}
                       variant="secondary"
                       size="lg"
-                      className="gap-2"
+                      className="min-h-11 gap-2"
                     >
                       <Play className="h-5 w-5" /> Reanudar
                     </Button>
                     <Button
                       onClick={handleStopStopwatch}
-                      variant="destructive"
                       size="lg"
-                      className="gap-2"
+                      className="min-h-11 gap-2 bg-red-700 text-white hover:bg-red-800"
                     >
                       <Square className="h-5 w-5" /> Detener
                     </Button>
@@ -359,15 +358,14 @@ export default function Timer({
                     <Button
                       onClick={handlePause}
                       size="lg"
-                      className="gap-2 bg-yellow-500 hover:bg-yellow-600 text-white"
+                      className="min-h-11 gap-2 bg-yellow-500 text-slate-950 hover:bg-yellow-400"
                     >
                       <Pause className="h-5 w-5" /> Pausar
                     </Button>
                     <Button
                       onClick={handleStopStopwatch}
-                      variant="destructive"
                       size="lg"
-                      className="gap-2"
+                      className="min-h-11 gap-2 bg-red-700 text-white hover:bg-red-800"
                     >
                       <Square className="h-5 w-5" /> Detener
                     </Button>
@@ -382,7 +380,7 @@ export default function Timer({
                 ocurrió esto?
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs text-muted-foreground mb-1">
                     Fecha
                   </label>
@@ -392,7 +390,7 @@ export default function Timer({
                     onChange={(e) => setManualDate(e.target.value)}
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs text-muted-foreground mb-1">
                     Hora de inicio
                   </label>
@@ -402,7 +400,7 @@ export default function Timer({
                     onChange={(e) => setManualTime(e.target.value)}
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs text-muted-foreground mb-1">
                     Duración (HH:MM:SS)
                   </label>
