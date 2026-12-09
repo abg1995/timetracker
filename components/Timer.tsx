@@ -33,6 +33,10 @@ type TimeEntry = {
   project_id: string | null;
 };
 
+function getElapsedMs(countingStartMs: number, totalPausedMs: number, now: number) {
+  return Math.max(0, now - countingStartMs - totalPausedMs);
+}
+
 export default function Timer({
   projects,
   activeEntry,
@@ -46,6 +50,7 @@ export default function Timer({
   const [isPaused, setIsPaused] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
   const [startTimeISO, setStartTimeISO] = useState<string | null>(null);
+  const [countingStartMs, setCountingStartMs] = useState<number | null>(null);
   const [pausedAt, setPausedAt] = useState<number | null>(null);
   const [totalPausedMs, setTotalPausedMs] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -76,11 +81,16 @@ export default function Timer({
         if (state.isRunning && state.startTimeISO) {
           setIsRunning(true);
           setIsPaused(state.isPaused || false);
-          const elapsed =
-            Date.now() -
-            new Date(state.startTimeISO).getTime() -
-            (state.totalPausedMs || 0);
-          setElapsedTime(Math.max(0, elapsed));
+          const now = Date.now();
+          const pausedMs = state.totalPausedMs || 0;
+          const anchor = state.countingStartMs ??
+            (state.isPaused || state.resumingEntryId
+              ? now - (state.elapsedTime || 0) - pausedMs
+              : new Date(state.startTimeISO).getTime());
+          const pauseStart = state.isPaused ? (state.pausedAt ?? now) : null;
+          setCountingStartMs(anchor);
+          setPausedAt(pauseStart);
+          setElapsedTime(getElapsedMs(anchor, pausedMs, pauseStart ?? now));
         } else if (state.elapsedTime) {
           setElapsedTime(state.elapsedTime);
         }
@@ -100,6 +110,8 @@ export default function Timer({
         selectedProjectId,
         elapsedTime,
         startTimeISO,
+        countingStartMs,
+        pausedAt,
         resumingEntryId,
         totalPausedMs,
       }),
@@ -111,16 +123,16 @@ export default function Timer({
     selectedProjectId,
     elapsedTime,
     startTimeISO,
+    countingStartMs,
+    pausedAt,
     resumingEntryId,
     totalPausedMs,
   ]);
 
   useEffect(() => {
-    if (isRunning && !isPaused && startTimeISO) {
+    if (isRunning && !isPaused && countingStartMs !== null) {
       intervalRef.current = setInterval(() => {
-        const elapsed =
-          Date.now() - new Date(startTimeISO).getTime() - totalPausedMs;
-        setElapsedTime(Math.max(0, elapsed));
+        setElapsedTime(getElapsedMs(countingStartMs, totalPausedMs, Date.now()));
       }, 1000);
     } else {
       if (intervalRef.current) {
@@ -134,14 +146,17 @@ export default function Timer({
         intervalRef.current = null;
       }
     };
-  }, [isRunning, isPaused, startTimeISO, totalPausedMs]);
+  }, [isRunning, isPaused, countingStartMs, totalPausedMs]);
 
   useEffect(() => {
     if (activeEntry && !isRunning) {
       setTaskName(activeEntry.task);
       setSelectedProjectId(activeEntry.project_id || "");
       setStartTimeISO(activeEntry.start_time);
+      setCountingStartMs(Date.now() - activeEntry.duration_ms);
+      setPausedAt(null);
       setElapsedTime(activeEntry.duration_ms);
+      setMode("stopwatch");
       setResumingEntryId(activeEntry.id);
       setTotalPausedMs(0);
       setIsRunning(true);
@@ -163,8 +178,10 @@ export default function Timer({
       showToast("Escribe la tarea primero", "error");
       return;
     }
-    const now = new Date().toISOString();
-    setStartTimeISO(now);
+    const now = Date.now();
+    setStartTimeISO(new Date(now).toISOString());
+    setCountingStartMs(now);
+    setPausedAt(null);
     setIsRunning(true);
     setIsPaused(false);
     setElapsedTime(0);
@@ -173,13 +190,17 @@ export default function Timer({
   };
 
   const handlePause = () => {
+    const now = Date.now();
+    if (countingStartMs !== null) {
+      setElapsedTime(getElapsedMs(countingStartMs, totalPausedMs, now));
+    }
     setIsPaused(true);
-    setPausedAt(Date.now());
+    setPausedAt(now);
     showToast("Pausado", "info");
   };
 
   const handleResume = () => {
-    if (pausedAt) {
+    if (pausedAt !== null) {
       const pauseDuration = Date.now() - pausedAt;
       setTotalPausedMs((prev) => prev + pauseDuration);
     }
@@ -192,16 +213,20 @@ export default function Timer({
     setIsRunning(false);
     setIsPaused(false);
 
-    if (startTimeISO && elapsedTime > 0) {
+    const durationMs = countingStartMs === null
+      ? elapsedTime
+      : getElapsedMs(countingStartMs, totalPausedMs, pausedAt ?? Date.now());
+
+    if (startTimeISO && durationMs > 0) {
       try {
         if (resumingEntryId) {
           await updateTimeEntry(resumingEntryId, {
             task: taskName,
             start_time: startTimeISO,
-            duration_ms: elapsedTime,
+            duration_ms: durationMs,
             project_id: selectedProjectId || null,
             end_time: new Date(
-              new Date(startTimeISO).getTime() + elapsedTime,
+              new Date(startTimeISO).getTime() + durationMs,
             ).toISOString(),
           });
           showToast("Registro actualizado", "success");
@@ -209,7 +234,7 @@ export default function Timer({
           await saveTimeEntry(
             taskName,
             startTimeISO,
-            elapsedTime,
+            durationMs,
             selectedProjectId || null,
           );
           showToast("Tiempo guardado correctamente", "success");
@@ -257,6 +282,7 @@ export default function Timer({
     setTaskName("");
     setSelectedProjectId("");
     setStartTimeISO(null);
+    setCountingStartMs(null);
     setIsRunning(false);
     setIsPaused(false);
     setPausedAt(null);
