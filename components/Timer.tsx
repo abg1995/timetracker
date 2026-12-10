@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import Pomodoro from "./Pomodoro";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Play,
@@ -22,6 +23,7 @@ import {
   Timer as TimerIcon,
   Check,
   CalendarDays,
+  Hourglass,
 } from "lucide-react";
 
 type Project = { id: string; name: string; color: string };
@@ -44,7 +46,7 @@ export default function Timer({
   projects: Project[];
   activeEntry?: TimeEntry | null;
 }) {
-  const [mode, setMode] = useState<"stopwatch" | "manual">("stopwatch");
+  const [mode, setMode] = useState<"stopwatch" | "manual" | "pomodoro">("stopwatch");
 
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -298,6 +300,7 @@ export default function Timer({
         <div className="flex flex-wrap gap-2 mb-6 border-b border-border pb-4">
           <Button
             variant={mode === "stopwatch" ? "default" : "ghost"}
+            aria-pressed={mode === "stopwatch"}
             onClick={() => setMode("stopwatch")}
             className="gap-2"
           >
@@ -305,14 +308,27 @@ export default function Timer({
           </Button>
           <Button
             variant={mode === "manual" ? "default" : "ghost"}
+            aria-pressed={mode === "manual"}
             onClick={() => setMode("manual")}
             className="gap-2"
           >
             <CalendarClock className="h-4 w-4" /> Entrada Manual
           </Button>
+          <Button
+            variant={mode === "pomodoro" ? "default" : "ghost"}
+            aria-pressed={mode === "pomodoro"}
+            onClick={() => setMode("pomodoro")}
+            className="gap-2"
+          >
+            <Hourglass className="h-4 w-4" /> Pomodoro
+          </Button>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div hidden={mode !== "pomodoro"}>
+          <Pomodoro />
+        </div>
+
+        <div className={mode === "pomodoro" ? "hidden" : "flex flex-col gap-4"}>
           <Input
             type="text"
             placeholder="¿En qué estás trabajando?"
