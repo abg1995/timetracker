@@ -29,9 +29,11 @@ type TimeEntry = {
 export default function TimerWrapper({
   projects,
   entries,
+  userId,
 }: {
   projects: Project[];
   entries: Entry[];
+  userId: string;
 }) {
   const [activeEntry, setActiveEntry] = useState<TimeEntry | null>(null);
 
@@ -47,7 +49,7 @@ export default function TimerWrapper({
 
   return (
     <>
-      <Timer projects={projects} activeEntry={activeEntry} />
+      <Timer projects={projects} activeEntry={activeEntry} userId={userId} />
 
       <div className="max-w-3xl mx-auto mt-10">
         <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">

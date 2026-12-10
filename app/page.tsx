@@ -35,7 +35,7 @@ export default async function Home() {
         </form>
       </header>
 
-      <TimerWrapper projects={projects} entries={entries || []} />
+      <TimerWrapper projects={projects} entries={entries || []} userId={user.id} />
     </div>
   );
 }
