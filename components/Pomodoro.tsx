@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/Toast";
@@ -26,7 +26,7 @@ function playChime(audio: AudioContext) {
   }
 }
 
-export default function Pomodoro() {
+function usePomodoroTimer() {
   const [phase, setPhase] = useState<Phase>("focus");
   const [remainingMs, setRemainingMs] = useState(durations.focus);
   const [deadline, setDeadline] = useState<number | null>(null);
@@ -98,6 +98,21 @@ export default function Pomodoro() {
     setDeadline(null);
     setRemainingMs(durations[phase]);
   }
+
+  return { phase, remainingMs, deadline, nextPhase, finished, handleToggle, reset };
+}
+
+const PomodoroContext = createContext<ReturnType<typeof usePomodoroTimer> | null>(null);
+
+export function PomodoroProvider({ children }: { children: ReactNode }) {
+  const timer = usePomodoroTimer();
+  return <PomodoroContext.Provider value={timer}>{children}</PomodoroContext.Provider>;
+}
+
+export default function Pomodoro() {
+  const timer = useContext(PomodoroContext);
+  if (!timer) throw new Error("Pomodoro requires PomodoroProvider");
+  const { phase, remainingMs, deadline, nextPhase, finished, handleToggle, reset } = timer;
 
   const seconds = Math.ceil(remainingMs / 1000);
   const display = [

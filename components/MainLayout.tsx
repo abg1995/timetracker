@@ -1,6 +1,7 @@
 "use client";
 
 import Sidebar from "./Sidebar";
+import { PomodoroProvider } from "./Pomodoro";
 import { usePathname } from "next/navigation";
 
 export default function MainLayout({
@@ -25,7 +26,7 @@ export default function MainLayout({
     <div className="flex min-h-screen bg-background text-foreground">
       <Sidebar />
       <main className="min-w-0 flex-1 p-4 lg:p-8 overflow-y-auto pt-16 lg:pt-0">
-        {children}
+        <PomodoroProvider>{children}</PomodoroProvider>
       </main>
     </div>
   );
