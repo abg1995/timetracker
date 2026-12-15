@@ -1,3 +1,5 @@
+import { loadTasks } from "@/lib/timerGroups";
+import { getProjects } from "../actions";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -15,16 +17,16 @@ export default async function DashboardPage() {
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-  const { data: recentEntries } = await supabase
-    .from("time_entries")
-    .select("*, projects(name, color)")
-    .eq("user_id", user.id)
-    .gte("start_time", sevenDaysAgo.toISOString())
-    .order("start_time", { ascending: false })
-    .limit(5);
-
-  const totalMs =
-    recentEntries?.reduce((acc, curr) => acc + (curr.duration_ms || 0), 0) || 0;
+  const [tasks, projects] = await Promise.all([
+    loadTasks(supabase, user.id, sevenDaysAgo.toISOString()),
+    getProjects(),
+  ]);
+  const recentEntries = tasks.slice(0, 5).map(({ latest, total }) => ({
+    ...latest,
+    duration_ms: total,
+    projects: projects.find((project) => project.id === latest.project_id),
+  }));
+  const totalMs = tasks.reduce((sum, task) => sum + task.total, 0);
   const totalHours = (totalMs / 3600000).toFixed(2);
 
   return (
@@ -43,7 +45,7 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Clock className="h-4 w-4" /> Horas esta semana
+              <Clock className="h-4 w-4" /> Horas en los últimos 7 días
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -54,12 +56,12 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Activity className="h-4 w-4" /> Registros activos
+              <Activity className="h-4 w-4" /> Tareas con actividad
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold text-secondary-foreground">
-              {recentEntries?.length || 0}
+              {tasks.length}
             </div>
           </CardContent>
         </Card>
@@ -81,10 +83,10 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
-      {/* Últimos registros */}
+      {/* Tareas recientes */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">Últimos registros</CardTitle>
+          <CardTitle className="text-foreground">Tareas recientes</CardTitle>
         </CardHeader>
         <CardContent>
           {recentEntries && recentEntries.length > 0 ? (

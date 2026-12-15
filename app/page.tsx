@@ -1,3 +1,4 @@
+import { loadTasks } from "@/lib/timerGroups";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import TimerWrapper from "@/components/TimerWrapper";
@@ -12,13 +13,9 @@ export default async function Home() {
 
   if (!user) redirect("/login");
 
-  const [projects, { data: entries }] = await Promise.all([
+  const [projects, entries] = await Promise.all([
     getProjects(),
-    supabase
-      .from("time_entries")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(20),
+    loadTasks(supabase, user.id),
   ]);
 
   return (
@@ -35,7 +32,7 @@ export default async function Home() {
         </form>
       </header>
 
-      <TimerWrapper projects={projects} entries={entries || []} userId={user.id} />
+      <TimerWrapper projects={projects} entries={entries} userId={user.id} />
     </div>
   );
 }

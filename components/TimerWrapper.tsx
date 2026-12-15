@@ -8,14 +8,7 @@ import { Folder, ClipboardList } from "lucide-react";
 
 type Project = { id: string; name: string; color: string };
 
-// Tipo que viene de la base de datos (duration_ms puede ser null)
-type Entry = {
-  id: string;
-  task: string;
-  start_time: string;
-  duration_ms: number | null;
-  project_id: string | null;
-};
+import type { TaskGroup } from "@/lib/timerGroups";
 
 // Tipo que espera el Timer (duration_ms siempre es number)
 type TimeEntry = {
@@ -32,7 +25,7 @@ export default function TimerWrapper({
   userId,
 }: {
   projects: Project[];
-  entries: Entry[];
+  entries: TaskGroup[];
   userId: string;
 }) {
   const [activeEntry, setActiveEntry] = useState<TimeEntry | null>(null);
@@ -77,7 +70,7 @@ export default function TimerWrapper({
 
       <div className="max-w-3xl mx-auto mt-12 mb-20">
         <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
-          <ClipboardList className="h-5 w-5 text-primary" /> Registros Recientes
+          <ClipboardList className="h-5 w-5 text-primary" /> Tareas recientes
         </h2>
         <EntryList
           entries={entries}

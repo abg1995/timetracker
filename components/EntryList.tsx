@@ -9,20 +9,14 @@ import { Card } from "@/components/ui/card";
 import { Play, Trash2, Clock } from "lucide-react";
 
 type Project = { id: string; name: string; color: string };
-type Entry = {
-  id: string;
-  task: string;
-  start_time: string;
-  duration_ms: number | null;
-  project_id: string | null;
-};
+import type { Session as Entry, TaskGroup } from "@/lib/timerGroups";
 
 export default function EntryList({
   entries,
   projects,
   onPlay,
 }: {
-  entries: Entry[];
+  entries: TaskGroup[];
   projects: Project[];
   onPlay: (entry: Entry) => void;
 }) {
@@ -50,13 +44,13 @@ export default function EntryList({
   return (
     <>
       <div className="space-y-2">
-        {entries.map((entry) => {
+        {entries.map(({ latest: entry, sessions, total }) => {
           const project = projects.find((p) => p.id === entry.project_id);
           return (
+            <div key={entry.timer_group_id ?? entry.id}>
             <Card
-              key={entry.id}
-              className="group items-stretch justify-between gap-2 p-4 sm:flex-row sm:items-center hover:border-primary/50 transition cursor-pointer"
-              onClick={() => setEditingEntry(entry)}
+              className="group items-stretch justify-between gap-2 p-4 sm:flex-row sm:items-center hover:border-primary/50 transition"
+
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 {project && (
@@ -81,7 +75,7 @@ export default function EntryList({
 
               <div className="flex shrink-0 flex-wrap items-center gap-3 sm:justify-end">
                 <div className="text-lg font-mono font-bold text-primary tabular-nums">
-                  {formatDuration(entry.duration_ms)}
+                  {formatDuration(total)}
                 </div>
 
                 {/* Botón Play para reanudar */}
@@ -98,24 +92,33 @@ export default function EntryList({
                   <Play className="h-4 w-4" />
                 </Button>
 
-                {/* Botón Borrar */}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (confirm("¿Borrar este registro?")) {
-                      await deleteTimeEntry(entry.id);
-                      router.refresh();
-                    }
-                  }}
-                  className="opacity-0 group-hover:opacity-100 transition text-destructive hover:bg-destructive/10"
-                  title="Eliminar"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
               </div>
             </Card>
+            <details className="px-4 py-2 text-sm">
+              <summary className="cursor-pointer text-muted-foreground">
+                {sessions.length === 1 ? "1 sesión" : sessions.length + " sesiones"} · Ver y editar
+              </summary>
+              {sessions.map((session) => (
+                <div key={session.id} className="flex items-center gap-2 border-b py-1">
+                  <button type="button" className="min-w-0 flex-1 text-left py-2 wrap-anywhere"
+                    onClick={() => setEditingEntry(session)}>
+                    {new Date(session.start_time).toLocaleString("es-ES")} · {formatDuration(session.duration_ms)}
+                    <span className="block text-primary">Editar sesión</span>
+                  </button>
+                  <Button variant="ghost" size="icon" aria-label="Borrar esta sesión"
+                    className="shrink-0 text-destructive"
+                    onClick={async () => {
+                      if (confirm("¿Borrar solo esta sesión de " + formatDuration(session.duration_ms) + "?")) {
+                        await deleteTimeEntry(session.id);
+                        router.refresh();
+                      }
+                    }}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </details>
+            </div>
           );
         })}
       </div>
