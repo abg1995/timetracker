@@ -1,4 +1,5 @@
 "use client";
+import { useZone } from "@/components/Preferences";
 
 import { useState } from "react";
 import { deleteTimeEntry } from "@/app/actions";
@@ -20,6 +21,7 @@ export default function EntryList({
   projects: Project[];
   onPlay: (entry: Entry) => void;
 }) {
+  const zone = useZone();
   const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
   const router = useRouter();
 
@@ -47,7 +49,7 @@ export default function EntryList({
         {entries.map(({ latest: entry, sessions, total }) => {
           const days = new Map<string, Entry[]>();
           for (const row of sessions) {
-            const date = new Date(row.start_time).toLocaleDateString("es-ES");
+            const date = new Date(row.start_time).toLocaleDateString("es-ES", { timeZone: zone });
             const day = days.get(date) ?? [];
             day.push(row);
             days.set(date, day);
@@ -70,7 +72,7 @@ export default function EntryList({
                   <p className="font-medium text-foreground">{entry.task}</p>
                   <p className="text-xs text-muted-foreground">
                     {project ? project.name : "Sin proyecto"} •{" "}
-                    {new Date(entry.start_time).toLocaleString("es-ES", {
+                    {new Date(entry.start_time).toLocaleString("es-ES", { timeZone: zone,
                       day: "2-digit",
                       month: "short",
                       hour: "2-digit",
@@ -114,7 +116,7 @@ export default function EntryList({
                 <div key={session.id} className="flex items-center gap-2 border-b py-1">
                   <button type="button" className="min-w-0 flex-1 text-left py-2 wrap-anywhere"
                     onClick={() => setEditingEntry(session)}>
-                    {new Date(session.start_time).toLocaleString("es-ES")} · {formatDuration(session.duration_ms)}
+                    {new Date(session.start_time).toLocaleString("es-ES", { timeZone: zone })} · {formatDuration(session.duration_ms)}
                     <span className="block text-primary">Editar sesión</span>
                   </button>
                   <Button variant="ghost" size="icon" aria-label="Borrar esta sesión"

@@ -1,4 +1,6 @@
 "use client";
+import { useZone } from "@/components/Preferences";
+import { TZDate } from "@date-fns/tz";
 
 import { useState, useMemo } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -39,37 +41,39 @@ export default function Calendar({
   initialEntries: Entry[];
   projects: Project[];
 }) {
+  const zone = useZone();
   const [weekOffset, setWeekOffset] = useState(0);
   const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
   const router = useRouter();
 
   const weekDays = useMemo(() => {
-    const today = new Date();
+    const today = new TZDate(Date.now(), zone);
     const dayOfWeek = today.getDay() || 7;
-    const monday = new Date(today);
+    const monday = new TZDate(today.getTime(), zone);
     monday.setDate(today.getDate() - dayOfWeek + 1 + weekOffset * 7);
     monday.setHours(0, 0, 0, 0);
 
     return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(monday);
+      const d = new TZDate(monday.getTime(), zone);
       d.setDate(monday.getDate() + i);
       return d;
     });
-  }, [weekOffset]);
+  }, [weekOffset, zone]);
 
   const weekEntries = useMemo(() => {
     const weekStart = weekDays[0].getTime();
-    const weekEnd = weekDays[6].getTime() + 24 * 60 * 60 * 1000;
+    const next = new TZDate(weekDays[6].getTime(), zone);
+    const weekEnd = next.setDate(next.getDate() + 1);
     return initialEntries.filter((e) => {
       const t = new Date(e.start_time).getTime();
       return t >= weekStart && t < weekEnd;
     });
-  }, [initialEntries, weekDays]);
+  }, [initialEntries, weekDays, zone]);
 
   const entriesByDay = useMemo(() => {
     const groups: Entry[][] = [[], [], [], [], [], [], []];
     weekEntries.forEach((e) => {
-      const d = new Date(e.start_time);
+      const d = new TZDate(e.start_time, zone);
       const idx = weekDays.findIndex(
         (wd) =>
           wd.getFullYear() === d.getFullYear() &&
@@ -85,13 +89,13 @@ export default function Calendar({
       ),
     );
     return groups;
-  }, [weekEntries, weekDays]);
+  }, [weekEntries, weekDays, zone]);
 
   const getBlockStyle = (entry: Entry) => {
-    const start = new Date(entry.start_time);
-    const end = new Date(entry.end_time);
+    const start = new TZDate(entry.start_time, zone);
+    const end = new TZDate(entry.end_time, zone);
     const startHour = start.getHours() + start.getMinutes() / 60;
-    const endHour = end.getHours() + end.getMinutes() / 60;
+    const endHour = start.getDate() !== end.getDate() ? 24 : end.getHours() + end.getMinutes() / 60;
     const top = Math.max(0, (startHour - START_HOUR) * HOUR_HEIGHT);
     const height = Math.max(20, (endHour - startHour) * HOUR_HEIGHT);
     return { top: `${top}px`, height: `${height}px` };

@@ -153,14 +153,14 @@ export default function ClientModal({
                 <SelectValue placeholder="Selecciona moneda" />
               </SelectTrigger>
               <SelectContent
-                className="bg-[#1e293b] border border-[#334155] shadow-xl"
+                className="bg-popover border border-border shadow-xl"
                 style={{ zIndex: 99999 }}
               >
                 {CURRENCIES.map((c) => (
                   <SelectItem
                     key={c.value}
                     value={c.value}
-                    className="text-white focus:bg-[#334155] focus:text-white"
+                    className="text-popover-foreground focus:bg-muted focus:text-foreground"
                   >
                     {c.label}
                   </SelectItem>

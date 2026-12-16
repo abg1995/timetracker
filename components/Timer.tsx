@@ -1,7 +1,9 @@
 "use client";
+import { useZone } from "@/components/Preferences";
+import { TZDate } from "@date-fns/tz";
 
 import { useState, useEffect, useRef } from "react";
-import { localDay, parseDuration } from "@/lib/time";
+import { wallTime, parseDuration } from "@/lib/time";
 import { saveTimeEntry } from "@/app/actions";
 import { useRouter } from "next/navigation";
 import { showToast } from "@/components/Toast";
@@ -15,7 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import Pomodoro from "./Pomodoro";
-import { useActiveTimer } from "./useActiveTimer";
+import { useSync } from "./Sync";
+import { useElapsed } from "./useActiveTimer";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Play,
@@ -46,15 +49,19 @@ export default function Timer({
   activeEntry?: TimeEntry | null;
   userId: string;
 }) {
+  const zone = useZone();
   const [mode, setMode] = useState<"stopwatch" | "manual" | "pomodoro">("stopwatch");
-  const { timer, elapsedTime, ready, busy, change, refresh } = useActiveTimer(userId);
+  const sync = useSync();
+  const { timer, busy, change, refresh } = sync;
+  const ready = sync.ready && sync.userId === userId;
+  const elapsedTime = useElapsed(sync.snapshot);
   const isRunning = timer !== null;
   const isPaused = isRunning && !timer.running_since;
   const displayedTimer = mode === "stopwatch" ? timer : null;
 
   const [manualDuration, setManualDuration] = useState("00:30:00");
   const [manualDate, setManualDate] = useState(
-    () => localDay(new Date()),
+    () => new TZDate(Date.now(), zone).toISOString().slice(0, 10),
   );
   const [saving, setSaving] = useState(false);
   const [manualTime, setManualTime] = useState("09:00");
@@ -117,9 +124,9 @@ export default function Timer({
       showToast("Usa HH:MM:SS con una duración mayor que cero", "error");
       return;
     }
-    const startDateTime = new Date(`${manualDate}T${manualTime}:00`);
+    const startDateTime = wallTime(`${manualDate}T${manualTime}`, zone);
 
-    if (isNaN(startDateTime.getTime())) {
+    if (!startDateTime) {
       showToast("Fecha u hora inválidas", "error");
       return;
     }
@@ -180,7 +187,7 @@ export default function Timer({
         <div className={mode === "pomodoro" ? "hidden" : "flex flex-col gap-4"}>
           {mode === "stopwatch" && !ready && (
             <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span>Conectando con la sesión compartida…</span>
+              <span>Cronómetro pendiente de sincronización</span>
               <Button variant="outline" size="sm" onClick={() => void refresh()}>Reintentar</Button>
             </div>
           )}

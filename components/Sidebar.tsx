@@ -52,7 +52,7 @@ export default function Sidebar() {
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 z-40
-          w-64 bg-[#0f172a] border-r border-border min-h-screen p-6 flex flex-col
+          w-64 bg-card overflow-y-auto border-r border-border min-h-screen p-6 flex flex-col
           transform transition-transform duration-300
           ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
@@ -90,7 +90,7 @@ export default function Sidebar() {
         {/* Cerrar sesión */}
         <div className="pt-6 border-t border-border">
           <form action="/auth/signout" method="post">
-            <button className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-destructive hover:bg-destructive/10 rounded-lg transition">
+            <button className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-red-700 dark:text-red-400 hover:bg-destructive/10 rounded-lg transition">
               <LogOut className="h-5 w-5" />
               Cerrar sesión
             </button>

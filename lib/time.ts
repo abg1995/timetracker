@@ -1,3 +1,15 @@
+import { TZDate } from "@date-fns/tz";
+
+export function wallTime(value: string, zone: string) {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!parts) return null;
+  const [, y, m, d, h, min] = parts.map(Number);
+  const date = new TZDate(y, m - 1, d, h, min, zone);
+  // Reject nonexistent local times, including spring DST gaps.
+  if (date.toISOString().slice(0, 16) !== value) return null;
+  return new Date(date.getTime());
+}
+
 export function localDay(date: Date) {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 10);
@@ -10,21 +22,26 @@ export function parseDuration(input: string) {
 }
 
 export function reportRange(filter: "today" | "week" | "month" | "year" | "custom",
-  start: string, end: string, now = new Date()) {
-  const from = new Date(now);
-  const to = new Date(now);
+  start: string, end: string, now = new Date(), zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC") {
+  const from = new TZDate(now.getTime(), zone);
+  const to = new TZDate(now.getTime(), zone);
   from.setHours(0, 0, 0, 0);
   to.setHours(23, 59, 59, 999);
   if (filter === "week") from.setDate(from.getDate() - ((from.getDay() + 6) % 7));
   if (filter === "month") from.setDate(1);
   if (filter === "year") from.setMonth(0, 1);
   if (filter === "custom") {
-    const a = new Date(start + "T00:00:00");
-    const b = new Date(end + "T23:59:59.999");
+    const first = wallTime(start + "T12:00", zone);
+    const last = wallTime(end + "T12:00", zone);
+    if (!first || !last) return null;
+    const a = new TZDate(first.getTime(), zone);
+    const b = new TZDate(last.getTime(), zone);
+    a.setHours(0, 0, 0, 0);
+    b.setHours(23, 59, 59, 999);
     if (!(a <= b)) return null;
-    return {from: a, to: b};
+    return {from: new Date(a.getTime()), to: new Date(b.getTime())};
   }
-  return {from, to};
+  return {from: new Date(from.getTime()), to: new Date(to.getTime())};
 }
 
 export function csvField(value: string) {

@@ -1,3 +1,4 @@
+import { PreferenceFields } from "@/components/Preferences";
 import { version } from "@/package.json";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
@@ -19,6 +20,7 @@ export default async function SettingsPage() {
         <Settings className="h-7 w-7 text-primary" /> Ajustes
       </h1>
 
+      <PreferenceFields />
       <Card>
         <CardHeader>
           <CardTitle className="text-foreground flex items-center gap-2">

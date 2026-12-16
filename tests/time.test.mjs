@@ -33,3 +33,19 @@ test('Reanudaciones y tareas homónimas', () => {
   assert.deepEqual(groupSessions(rows).map(g=>g.total),[2000,1000]);
   assert.equal(groupSessions(rows,1)[0].total,2000);
 });
+
+import {wallTime} from '../lib/time.ts';
+test('Zona manual diferente del dispositivo', () => {
+  process.env.TZ = 'Europe/Madrid';
+  assert.equal(wallTime('2026-12-16T07:15','Asia/Kuala_Lumpur').toISOString(),'2026-12-15T23:15:00.000Z');
+  const week = reportRange('week','','',new Date('2026-12-13T17:00Z'),'Asia/Makassar');
+  assert.equal(week.from.toISOString(),'2026-12-13T16:00:00.000Z');
+  assert.equal(week.to.toISOString(),'2026-12-14T15:59:59.999Z');
+});
+test('Cambios de hora y entradas inexistentes', () => {
+  process.env.TZ = 'Asia/Makassar';
+  assert.equal(wallTime('2026-03-29T02:30','Europe/Madrid'),null);
+  assert.equal(wallTime('2026-02-30T09:30','Europe/Madrid'),null);
+  const day = reportRange('custom','2026-10-25','2026-10-25',new Date(),'Europe/Madrid');
+  assert.equal(day.to-day.from+1,25*3600000);
+});

@@ -101,18 +101,18 @@ body {
 }
 
 :root {
-  --background: hsl(0 0% 100%);
+  --background: #f5f7fb;
   --foreground: hsl(222 47% 11%);
   --card: hsl(0 0% 100%);
   --card-foreground: hsl(222 47% 11%);
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(222 47% 11%);
-  --primary: hsl(217 91% 60%); /* Azul vivo #3b82f6 */
+  --primary: #1d4ed8;
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(210 40% 96%);
   --secondary-foreground: hsl(222 47% 11%);
   --muted: hsl(210 40% 96%);
-  --muted-foreground: hsl(215 16% 47%);
+  --muted-foreground: #475569;
   --accent: hsl(330 81% 60%); /* Buganvilla #ec4899 */
   --accent-foreground: hsl(0 0% 100%);
   --destructive: hsl(0 84% 60%); /* Rojo #ef4444 */
@@ -162,15 +162,15 @@ body {
 @media (display-mode: standalone) {
   html,
   body {
-    background-color: #0f172a !important;
+    background-color: var(--background) !important;
   }
   aside {
-    background-color: #0f172a !important;
+    background-color: var(--background) !important;
     backdrop-filter: none !important;
   }
 }
 
 /* iOS Safari: evitar transparencia en la barra de estado */
 html {
-  background-color: #0f172a;
+  background-color: var(--background);
 }

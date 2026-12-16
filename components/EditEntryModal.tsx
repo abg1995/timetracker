@@ -1,6 +1,8 @@
 "use client";
+import { useZone } from "@/components/Preferences";
+import { TZDate } from "@date-fns/tz";
 
-import { parseDuration } from "@/lib/time";
+import { wallTime, parseDuration } from "@/lib/time";
 import { useState } from "react";
 import { updateTimeEntry, deleteTimeEntry } from "@/app/actions";
 import { useRouter } from "next/navigation";
@@ -41,13 +43,10 @@ export default function EditEntryModal({
   projects: Project[];
   onClose: () => void;
 }) {
+  const zone = useZone();
   const [task, setTask] = useState(entry.task);
   const [projectId, setProjectId] = useState(entry.project_id || "");
-  const toLocalISO = (iso: string) => {
-    const d = new Date(iso);
-    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-    return d.toISOString().slice(0, 16);
-  };
+  const toLocalISO = (iso: string) => new TZDate(iso, zone).toISOString().slice(0, 16);
   const [startTime, setStartTime] = useState(toLocalISO(entry.start_time));
   const originalDuration = (() => {
     const totalSec = Math.floor((entry.duration_ms || 0) / 1000);
@@ -74,7 +73,11 @@ export default function EditEntryModal({
         showToast("Duración inválida. Usa HH:MM:SS", "error");
         return;
       }
-      const startISO = moved ? new Date(startTime).toISOString() : entry.start_time;
+      const startISO = moved ? wallTime(startTime, zone)?.toISOString() : entry.start_time;
+      if (!startISO) {
+        showToast("Fecha u hora inexistente en esta zona", "error");
+        return;
+      }
       const ms = resized ? durationMs! : entry.duration_ms ?? 0;
       await updateTimeEntry(entry.id, {
         task,

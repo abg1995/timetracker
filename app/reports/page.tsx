@@ -1,4 +1,5 @@
 "use client";
+import { useZone } from "@/components/Preferences";
 import { reportRange, csvField } from "@/lib/time";
 import dynamic from "next/dynamic";
 const ExportPDFButton = dynamic(() => import("@/components/ExportPDFButton"), {
@@ -45,6 +46,7 @@ type Entry = {
 type FilterType = "today" | "week" | "month" | "year" | "custom";
 
 export default function ReportsPage() {
+  const zone = useZone();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
   const [filter, setFilter] = useState<FilterType>("week");
@@ -78,14 +80,14 @@ export default function ReportsPage() {
     return () => { cancelled = true; };
   }, [supabase]);
 
-  const range = useMemo(() => reportRange(filter, customFrom, customTo),
-    [filter, customFrom, customTo]);
+  const range = useMemo(() => reportRange(filter, customFrom, customTo, new Date(), zone),
+    [filter, customFrom, customTo, zone]);
   const filteredEntries = useMemo(() => range ? entries.filter(entry => {
     const t = Date.parse(entry.start_time);
     return t >= range.from.getTime() && t <= range.to.getTime();
   }) : [], [entries, range]);
-  const dateFromLabel = range?.from.toLocaleDateString("es-ES") ?? "";
-  const dateToLabel = range?.to.toLocaleDateString("es-ES") ?? "";
+  const dateFromLabel = range?.from.toLocaleDateString("es-ES", { timeZone: zone }) ?? "";
+  const dateToLabel = range?.to.toLocaleDateString("es-ES", { timeZone: zone }) ?? "";
 
   const totalMs = filteredEntries.reduce(
     (acc, e) => acc + (e.duration_ms || 0),
@@ -125,7 +127,7 @@ export default function ReportsPage() {
     const rows = filteredEntries.map((e) => [
       e.task,
       e.projects?.name || "Sin proyecto",
-      new Date(e.start_time).toLocaleString("es-ES"),
+      new Date(e.start_time).toLocaleString("es-ES", { timeZone: zone }),
       (e.duration_ms / 3600000).toFixed(2),
     ]);
     const csv = [headers, ...rows].map((r) => r.map(csvField).join(",")).join("\n");
@@ -323,7 +325,7 @@ export default function ReportsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-foreground">
-                    {new Date(e.start_time).toLocaleString("es-ES", {
+                    {new Date(e.start_time).toLocaleString("es-ES", { timeZone: zone,
                       day: "2-digit",
                       month: "short",
                       hour: "2-digit",

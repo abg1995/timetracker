@@ -1,5 +1,14 @@
 # Time Tracker
 
+## 1.1.0 · Preferencias y conexión
+
+- Ajustes permite elegir Claro, Oscuro o Sistema. El valor inicial sigue siendo Oscuro.
+- La zona es automática por defecto. La elección y el tema se guardan en el navegador o PWA de cada dispositivo.
+- La zona seleccionada se usa para nuevos cronómetros, entradas manuales, edición, tareas, calendario, Reports y CSV. Los cronómetros activos conservan su zona de inicio. Cambiar de zona no divide de nuevo las sesiones ya guardadas.
+- La hora del indicador corresponde a la última lectura confirmada del cronómetro. En directo indica que el canal está suscrito. Consulta periódica usa la lectura de respaldo cada 30 segundos con la app visible. Sin conexión no encola cambios.
+- Sin migración de Supabase. Para revertir, revertir el commit y reinstalar con npm ci.
+- Prueba de fechas con Node 24 mediante node --experimental-strip-types --test tests/time.test.mjs.
+
 ## 1.0.0 · Candidata para pruebas
 
 Base de GitHub fbea114. La versión de Ajustes se lee de package.json.

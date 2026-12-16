@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ToastContainer from "@/components/Toast";
+import { PreferencesProvider } from "@/components/Preferences";
 import MainLayout from "@/components/MainLayout";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -20,7 +21,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="es" suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#3b82f6" />
@@ -28,9 +29,8 @@ export default function RootLayout({
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        style={{ backgroundColor: "#0f172a" }}
       >
-        <MainLayout>{children}</MainLayout>
+        <PreferencesProvider><MainLayout>{children}</MainLayout></PreferencesProvider>
         <ToastContainer />
         <script
           dangerouslySetInnerHTML={{
