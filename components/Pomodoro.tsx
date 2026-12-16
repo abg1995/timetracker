@@ -5,7 +5,7 @@ import { Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/Toast";
 
-const durations = { focus: 25 * 60_000, break: 5 * 60_000 };
+const durations = { focus: 25 * 60_000, break: 5 * 60_000, long: 15 * 60_000 };
 type Phase = keyof typeof durations;
 
 function playChime(audio: AudioContext) {
@@ -31,7 +31,8 @@ function usePomodoroTimer() {
   const [remainingMs, setRemainingMs] = useState(durations.focus);
   const [deadline, setDeadline] = useState<number | null>(null);
   const audio = useRef<AudioContext | null>(null);
-  const nextPhase = phase === "focus" ? "break" : "focus";
+  const [round, setRound] = useState(1);
+  const nextPhase = phase !== "focus" ? "focus" : round === 4 ? "long" : "break";
   const finished = remainingMs === 0;
 
   useEffect(() => {
@@ -89,7 +90,10 @@ function usePomodoroTimer() {
     }
 
     const duration = finished ? durations[nextPhase] : remainingMs;
-    if (finished) setPhase(nextPhase);
+    if (finished) {
+      if (nextPhase === "focus") setRound(round % 4 + 1);
+      setPhase(nextPhase);
+    }
     setRemainingMs(duration);
     setDeadline(Date.now() + duration);
   }
@@ -99,7 +103,7 @@ function usePomodoroTimer() {
     setRemainingMs(durations[phase]);
   }
 
-  return { phase, remainingMs, deadline, nextPhase, finished, handleToggle, reset };
+  return { round, phase, remainingMs, deadline, nextPhase, finished, handleToggle, reset };
 }
 
 const PomodoroContext = createContext<ReturnType<typeof usePomodoroTimer> | null>(null);
@@ -112,23 +116,31 @@ export function PomodoroProvider({ children }: { children: ReactNode }) {
 export default function Pomodoro() {
   const timer = useContext(PomodoroContext);
   if (!timer) throw new Error("Pomodoro requires PomodoroProvider");
-  const { phase, remainingMs, deadline, nextPhase, finished, handleToggle, reset } = timer;
+  const { round, phase, remainingMs, deadline, nextPhase, finished, handleToggle, reset } = timer;
 
   const seconds = Math.ceil(remainingMs / 1000);
   const display = [
     Math.floor(seconds / 60),
     seconds % 60,
   ].map((value) => String(value).padStart(2, "0")).join(":");
-  const phaseLabel = phase === "focus" ? "Concentración" : "Descanso";
+  const phaseLabel = phase === "focus" ? "Concentración" : phase === "long" ? "Descanso largo" : "Descanso corto";
   const buttonLabel = deadline !== null
     ? "Pausar"
     : finished
-      ? (nextPhase === "break" ? "Iniciar descanso" : "Iniciar concentración")
+      ? (nextPhase === "focus" ? "Iniciar concentración" : nextPhase === "long" ? "Descanso largo · 15 min" : "Descanso · 5 min")
       : remainingMs === durations[phase] ? "Iniciar" : "Reanudar";
 
   return (
     <section aria-label="Temporizador Pomodoro" className="rounded-lg border border-border bg-muted p-4 text-center sm:p-8">
-      <p className="text-sm font-semibold text-foreground">{phaseLabel}</p>
+      <p className="text-sm font-semibold text-foreground">{phaseLabel} · Bloque {round} de 4</p>
+      <div aria-hidden="true" className="flex justify-center gap-2 my-3">
+        {[1, 2, 3, 4].map(n => (
+          <span key={n} className={`h-2 w-8 rounded-full ${n < round || (n === round && (phase !== "focus" || finished)) ? "bg-emerald-500" : n === round ? "bg-primary" : "bg-foreground/20"}`} />
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {nextPhase === "focus" ? "Después, 25 min de concentración" : nextPhase === "long" ? "Después, 15 min de descanso largo" : "Después, 5 min de descanso"}
+      </p>
       <div
         role="timer"
         className="mt-2 font-mono text-[clamp(3rem,16vw,7rem)] leading-none font-bold tracking-tight tabular-nums text-foreground"
@@ -154,7 +166,7 @@ export default function Pomodoro() {
           onClick={reset}
           disabled={remainingMs === durations[phase] && deadline === null}
         >
-          <RotateCcw /> Reiniciar
+          <RotateCcw /> Reiniciar fase
         </Button>
       </div>
     </section>

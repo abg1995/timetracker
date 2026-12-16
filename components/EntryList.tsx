@@ -45,6 +45,13 @@ export default function EntryList({
     <>
       <div className="space-y-2">
         {entries.map(({ latest: entry, sessions, total }) => {
+          const days = new Map<string, Entry[]>();
+          for (const row of sessions) {
+            const date = new Date(row.start_time).toLocaleDateString("es-ES");
+            const day = days.get(date) ?? [];
+            day.push(row);
+            days.set(date, day);
+          }
           const project = projects.find((p) => p.id === entry.project_id);
           return (
             <div key={entry.timer_group_id ?? entry.id}>
@@ -96,9 +103,14 @@ export default function EntryList({
             </Card>
             <details className="px-4 py-2 text-sm">
               <summary className="cursor-pointer text-muted-foreground">
-                {sessions.length === 1 ? "1 sesión" : sessions.length + " sesiones"} · Ver y editar
+                Tiempo por día · Ver y editar
               </summary>
-              {sessions.map((session) => (
+              {Array.from(days, ([day, rows]) => (
+                <details key={day} className="mt-2 rounded-lg bg-muted px-3">
+                  <summary className="cursor-pointer py-3">
+                    {day} · <strong>{formatDuration(rows.reduce((sum, row) => sum + (row.duration_ms ?? 0), 0))}</strong>
+                  </summary>
+                  {rows.map((session) => (
                 <div key={session.id} className="flex items-center gap-2 border-b py-1">
                   <button type="button" className="min-w-0 flex-1 text-left py-2 wrap-anywhere"
                     onClick={() => setEditingEntry(session)}>
@@ -116,6 +128,8 @@ export default function EntryList({
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
+                  ))}
+                </details>
               ))}
             </details>
             </div>

@@ -108,7 +108,7 @@ export function useActiveTimer(userId: string) {
     try {
       const { error } = await createClient().rpc("change_active_timer", {
         p_action: action,
-        ...(action === "start" ? options : {
+        ...(action === "start" ? { ...options, p_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" } : {
           p_session_id: timer?.session_id,
           p_revision: timer?.revision,
         }),
