@@ -1,4 +1,5 @@
 "use client";
+import { reportRange, csvField } from "@/lib/time";
 import dynamic from "next/dynamic";
 const ExportPDFButton = dynamic(() => import("@/components/ExportPDFButton"), {
   ssr: false,
@@ -45,98 +46,46 @@ type FilterType = "today" | "week" | "month" | "year" | "custom";
 
 export default function ReportsPage() {
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
   const [filter, setFilter] = useState<FilterType>("week");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const supabase = createClient();
 
   useEffect(() => {
-    const fetchData = async () => {
-      const { data: projects } = await supabase
-        .from("projects")
-        .select("id, name, color")
-        .eq("user_id", (await supabase.auth.getUser()).data.user?.id);
-      setProjects(projects || []);
-
-      const { data: entries } = await supabase
-        .from("time_entries")
-        .select("*, projects(id, name, color)")
-        .eq("user_id", (await supabase.auth.getUser()).data.user?.id)
-        .order("start_time", { ascending: false });
-      setEntries(entries || []);
-    };
-    fetchData();
-  }, []);
-
-  const filteredEntries = useMemo(() => {
-    const now = new Date();
-    let from = new Date();
-    let to = new Date();
-
-    if (filter === "today") {
-      from.setHours(0, 0, 0, 0);
-      to.setHours(23, 59, 59, 999);
-    } else if (filter === "week") {
-      const day = now.getDay() || 7;
-      from.setDate(now.getDate() - day + 1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "month") {
-      from.setDate(1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "year") {
-      from.setMonth(0, 1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "custom" && customFrom && customTo) {
-      from = new Date(customFrom);
-      to = new Date(customTo);
-      to.setHours(23, 59, 59, 999);
+    let cancelled = false;
+    async function load() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Sesión caducada");
+      const rows: Entry[] = [];
+      while (!cancelled) {
+        const { data, error } = await supabase.from("time_entries")
+          .select("id,task,start_time,duration_ms,project_id,projects(id,name,color)")
+          .eq("user_id", user.id)
+          .order("start_time", { ascending: false }).order("id")
+          .range(rows.length, rows.length + 499)
+          .overrideTypes<Entry[], { merge: false }>();
+        if (error) throw error;
+        if (!data.length) break;
+        rows.push(...data);
+      }
+      if (!cancelled) {
+        setEntries(rows);
+        setStatus("ok");
+      }
     }
+    load().catch(() => { if (!cancelled) setStatus("error"); });
+    return () => { cancelled = true; };
+  }, [supabase]);
 
-    return entries.filter((e) => {
-      const t = new Date(e.start_time).getTime();
-      return t >= from.getTime() && t <= to.getTime();
-    });
-  }, [entries, filter, customFrom, customTo]);
-
-  //////
-  // Calcular fechas del rango para el PDF
-  const { dateFromLabel, dateToLabel } = useMemo(() => {
-    const now = new Date();
-    let from = new Date();
-    let to = new Date();
-
-    if (filter === "today") {
-      from.setHours(0, 0, 0, 0);
-      to.setHours(23, 59, 59, 999);
-    } else if (filter === "week") {
-      const day = now.getDay() || 7;
-      from.setDate(now.getDate() - day + 1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "month") {
-      from.setDate(1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "year") {
-      from.setMonth(0, 1);
-      from.setHours(0, 0, 0, 0);
-    } else if (filter === "custom" && customFrom && customTo) {
-      from = new Date(customFrom);
-      to = new Date(customTo);
-      to.setHours(23, 59, 59, 999);
-    }
-
-    const formatDate = (d: Date) =>
-      d.toLocaleDateString("es-ES", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      });
-
-    return {
-      dateFromLabel: formatDate(from),
-      dateToLabel: formatDate(to),
-    };
-  }, [filter, customFrom, customTo]);
+  const range = useMemo(() => reportRange(filter, customFrom, customTo),
+    [filter, customFrom, customTo]);
+  const filteredEntries = useMemo(() => range ? entries.filter(entry => {
+    const t = Date.parse(entry.start_time);
+    return t >= range.from.getTime() && t <= range.to.getTime();
+  }) : [], [entries, range]);
+  const dateFromLabel = range?.from.toLocaleDateString("es-ES") ?? "";
+  const dateToLabel = range?.to.toLocaleDateString("es-ES") ?? "";
 
   const totalMs = filteredEntries.reduce(
     (acc, e) => acc + (e.duration_ms || 0),
@@ -179,21 +128,25 @@ export default function ReportsPage() {
       new Date(e.start_time).toLocaleString("es-ES"),
       (e.duration_ms / 3600000).toFixed(2),
     ]);
-    const csv = [headers, ...rows].map((r) => r.join(",")).join("\n");
+    const csv = [headers, ...rows].map((r) => r.map(csvField).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = `report-${filter}-${Date.now()}.csv`;
     a.click();
+    URL.revokeObjectURL(url);
   };
 
+  if (status === "loading") return <p role="status">Cargando informe…</p>;
+  if (status === "error") return <p role="alert">Error al cargar el informe. Recarga la página para volver a intentarlo.</p>;
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap gap-2 justify-between items-center">
         <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
           <BarChart3 className="h-8 w-8 text-primary" /> Reports
         </h1>
+        {range && <>
         <Button onClick={exportCSV} variant="outline" className="gap-2">
           <Download className="h-4 w-4" /> Exportar CSV
         </Button>
@@ -203,7 +156,9 @@ export default function ReportsPage() {
           dateTo={dateToLabel}
           fileName={`report-${filter}.pdf`}
         />
+        </>}
       </div>
+      {!range && <p role="alert">Selecciona las dos fechas en orden cronológico.</p>}
 
       {/* Filtros */}
       <Card>

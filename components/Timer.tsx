@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { localDay, parseDuration } from "@/lib/time";
 import { saveTimeEntry } from "@/app/actions";
 import { useRouter } from "next/navigation";
 import { showToast } from "@/components/Toast";
@@ -53,8 +54,9 @@ export default function Timer({
 
   const [manualDuration, setManualDuration] = useState("00:30:00");
   const [manualDate, setManualDate] = useState(
-    new Date().toISOString().split("T")[0],
+    () => localDay(new Date()),
   );
+  const [saving, setSaving] = useState(false);
   const [manualTime, setManualTime] = useState("09:00");
 
   const [taskName, setTaskName] = useState("");
@@ -109,8 +111,12 @@ export default function Timer({
       return;
     }
 
-    const [h, m, s] = manualDuration.split(":").map(Number);
-    const durationMs = (h * 3600 + m * 60 + s) * 1000;
+    if (saving) return;
+    const durationMs = parseDuration(manualDuration);
+    if (!durationMs) {
+      showToast("Usa HH:MM:SS con una duración mayor que cero", "error");
+      return;
+    }
     const startDateTime = new Date(`${manualDate}T${manualTime}:00`);
 
     if (isNaN(startDateTime.getTime())) {
@@ -119,6 +125,7 @@ export default function Timer({
     }
 
     try {
+      setSaving(true);
       await saveTimeEntry(
         taskName,
         startDateTime.toISOString(),
@@ -130,6 +137,8 @@ export default function Timer({
       router.refresh();
     } catch (e) {
       showToast("Error al guardar", "error");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -306,7 +315,7 @@ export default function Timer({
                 </div>
               </div>
               <Button
-                onClick={handleSaveManual}
+                disabled={saving} onClick={handleSaveManual}
                 className="w-full gap-2"
                 variant="secondary"
               >

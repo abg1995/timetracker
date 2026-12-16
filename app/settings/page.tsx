@@ -1,3 +1,4 @@
+import { version } from "@/package.json";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import DangerZone from "@/components/DangerZone";
@@ -37,6 +38,7 @@ export default async function SettingsPage() {
       </Card>
 
       <DangerZone />
+      <p className="text-center text-sm text-muted-foreground">Time Tracker · v{version}</p>
     </div>
   );
 }

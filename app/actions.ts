@@ -2,7 +2,7 @@
 
 import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+
 
 // ============ TIME ENTRIES ============
 
@@ -18,6 +18,9 @@ export async function saveTimeEntry(
   } = await supabase.auth.getUser();
   if (!user) throw new Error("No autenticado");
 
+  if (!Number.isSafeInteger(durationMs) || durationMs <= 0 || !task.trim()) {
+    throw new Error("Registro inválido");
+  }
   const endTime = new Date(
     new Date(startTime).getTime() + durationMs,
   ).toISOString();
@@ -51,9 +54,14 @@ export async function updateTimeEntry(
   } = await supabase.auth.getUser();
   if (!user) throw new Error("No autenticado");
 
+  if (updates.duration_ms !== undefined &&
+      (!Number.isSafeInteger(updates.duration_ms) || updates.duration_ms <= 0)) {
+    throw new Error("Duración inválida");
+  }
+  const { task, project_id, start_time, end_time, duration_ms } = updates;
   const { error } = await supabase
     .from("time_entries")
-    .update(updates)
+    .update({ task, project_id, start_time, end_time, duration_ms })
     .eq("id", entryId)
     .eq("user_id", user.id);
 
@@ -221,25 +229,4 @@ export async function deleteClient(clientId: string) {
 
   if (error) throw error;
   revalidatePath("/clients");
-}
-import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
-
-export async function deleteAccount() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) throw new Error("No autenticado");
-
-  // 1. Borrar todos los datos del usuario (esto sí funciona sin service_role)
-  await supabase.from("time_entries").delete().eq("user_id", user.id);
-  await supabase.from("projects").delete().eq("user_id", user.id);
-  await supabase.from("clients").delete().eq("user_id", user.id);
-
-  // 2. Cerrar sesión
-  await supabase.auth.signOut();
-
-  revalidatePath("/", "layout");
-  redirect("/login");
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { parseDuration } from "@/lib/time";
 import { useState } from "react";
 import { updateTimeEntry, deleteTimeEntry } from "@/app/actions";
 import { useRouter } from "next/navigation";
@@ -48,7 +49,7 @@ export default function EditEntryModal({
     return d.toISOString().slice(0, 16);
   };
   const [startTime, setStartTime] = useState(toLocalISO(entry.start_time));
-  const [duration, setDuration] = useState(() => {
+  const originalDuration = (() => {
     const totalSec = Math.floor((entry.duration_ms || 0) / 1000);
     const h = Math.floor(totalSec / 3600)
       .toString()
@@ -58,34 +59,38 @@ export default function EditEntryModal({
       .padStart(2, "0");
     const s = (totalSec % 60).toString().padStart(2, "0");
     return `${h}:${m}:${s}`;
-  });
+  })();
+  const [duration, setDuration] = useState(originalDuration);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleSave = async () => {
     setLoading(true);
     try {
-      const [h, m, s] = duration.split(":").map(Number);
-      // ✅ FIX: Calcular la nueva duración desde el input, no desde entry.duration_ms
-      const durationMs = (h * 3600 + m * 60 + s) * 1000;
-      const startISO = new Date(startTime).toISOString();
-
+      const durationMs = parseDuration(duration);
+      const moved = startTime !== toLocalISO(entry.start_time);
+      const resized = duration !== originalDuration;
+      if (resized && !durationMs) {
+        showToast("Duración inválida. Usa HH:MM:SS", "error");
+        return;
+      }
+      const startISO = moved ? new Date(startTime).toISOString() : entry.start_time;
+      const ms = resized ? durationMs! : entry.duration_ms ?? 0;
       await updateTimeEntry(entry.id, {
         task,
         project_id: projectId || null,
-        start_time: startISO,
-        duration_ms: durationMs,
-        end_time: new Date(
-          new Date(startISO).getTime() + durationMs,
-        ).toISOString(),
+        ...(moved ? { start_time: startISO } : {}),
+        ...(resized ? { duration_ms: ms } : {}),
+        ...(moved || resized ? { end_time: new Date(Date.parse(startISO) + ms).toISOString() } : {}),
       });
       showToast("Registro actualizado", "success");
       router.refresh();
       onClose();
     } catch (e) {
       showToast("Error al actualizar", "error");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleDelete = async () => {
