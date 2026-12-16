@@ -72,22 +72,7 @@ export async function updateTimeEntry(
 }
 
 export async function deleteTimeEntry(entryId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("No autenticado");
-
-  const { error } = await supabase
-    .from("time_entries")
-    .delete()
-    .eq("id", entryId)
-    .eq("user_id", user.id);
-
-  if (error) throw error;
-  revalidatePath("/");
-  revalidatePath("/reports");
-  revalidatePath("/calendar");
+  return changeTrash("move", entryId, "time_entries");
 }
 
 // ============ PROJECTS ============
@@ -101,7 +86,7 @@ export async function getProjects() {
 
   const { data } = await supabase
     .from("projects")
-    .select("*, clients(name)")
+    .select("*, clients(name)").is("trash_id", null)
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -130,21 +115,7 @@ export async function createProject(
 }
 
 export async function deleteProject(projectId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("No autenticado");
-
-  const { error } = await supabase
-    .from("projects")
-    .delete()
-    .eq("id", projectId)
-    .eq("user_id", user.id);
-
-  if (error) throw error;
-  revalidatePath("/");
-  revalidatePath("/reports");
+  return changeTrash("move", projectId, "projects");
 }
 
 // ============ CLIENTS ============
@@ -158,7 +129,7 @@ export async function getClients() {
 
   const { data } = await supabase
     .from("clients")
-    .select("*")
+    .select("*").is("trash_id", null)
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -215,18 +186,13 @@ export async function updateClient(
 }
 
 export async function deleteClient(clientId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("No autenticado");
+  return changeTrash("move", clientId, "clients");
+}
 
-  const { error } = await supabase
-    .from("clients")
-    .delete()
-    .eq("id", clientId)
-    .eq("user_id", user.id);
-
-  if (error) throw error;
-  revalidatePath("/clients");
+export async function changeTrash(action: "move" | "restore" | "purge", id: string, kind?: string) {
+  const db = await createClient();
+  const { error } = await db.rpc("tracker_trash", { p_action: action, p_id: id, p_kind: kind ?? null });
+  if (error) return { error: error.code === "P0001" ? error.message : "No se pudo actualizar la papelera" };
+  revalidatePath("/", "layout");
+  return { error: null };
 }

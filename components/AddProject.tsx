@@ -31,7 +31,7 @@ export default function AddProject() {
     const fetchClients = async () => {
       const { data } = await supabase
         .from("clients")
-        .select("id, name")
+        .select("id, name").is("trash_id", null)
         .order("name");
       if (data) setClients(data);
     };

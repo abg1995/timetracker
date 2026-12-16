@@ -55,7 +55,7 @@ export default function ProjectsPage() {
     setLoading(true);
     const { data } = await supabase
       .from("projects")
-      .select("*, clients(name), time_entries(duration_ms)")
+      .select("*, clients(name), time_entries(duration_ms)").is("time_entries.trash_id", null).is("trash_id", null)
       .eq("user_id", (await supabase.auth.getUser()).data.user?.id)
       .order("created_at", { ascending: false });
     setProjects(data || []);
@@ -65,7 +65,7 @@ export default function ProjectsPage() {
   const fetchClients = async () => {
     const { data } = await supabase
       .from("clients")
-      .select("id, name")
+      .select("id, name").is("trash_id", null)
       .order("name");
     setClients(data || []);
   };
@@ -99,10 +99,11 @@ export default function ProjectsPage() {
   const handleDelete = async (id: string) => {
     if (
       confirm(
-        "¿Eliminar este proyecto? Las entradas asociadas se mantendrán pero sin proyecto.",
+        "¿Mover este proyecto y sus registros a la papelera? Podrás restaurarlos juntos.",
       )
     ) {
-      await deleteProject(id);
+      const result = await deleteProject(id);
+      if (result.error) return alert(result.error);
       fetchProjects();
       setMenuOpen(null);
     }
@@ -379,7 +380,7 @@ export default function ProjectsPage() {
                               className="w-full text-left px-4 py-2 text-sm text-destructive hover:bg-destructive/10 flex items-center gap-2"
                             >
                               <Trash2 className="h-4 w-4" />
-                              Delete
+                              Mover a papelera
                             </button>
                           </div>
                         )}

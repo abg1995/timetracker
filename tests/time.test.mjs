@@ -49,3 +49,24 @@ test('Cambios de hora y entradas inexistentes', () => {
   const day = reportRange('custom','2026-10-25','2026-10-25',new Date(),'Europe/Madrid');
   assert.equal(day.to-day.from+1,25*3600000);
 });
+
+import {periodTotal, searchTasks} from "../lib/taskTools.ts";
+test("Buscar por cliente, proyecto y día local en tareas antiguas",()=>{
+  const rows=Array.from({length:35},(_,i)=>({id:String(i),project_id:i===33?"p":null,task:"Diseño "+i,start_time:"2026-12-16T18:00:00Z",duration_ms:60000}));
+  const groups=groupSessions(rows);
+  const projects=[{id:"p",name:"Web",clients:{name:"Clínica"}}];
+  const find=(zone)=>searchTasks(groups,projects,"clinica web diseno","p","2026-12-17","2026-12-17",zone);
+  assert.equal(find("Asia/Makassar")[0].latest.id,"33");
+  assert.equal(find("Europe/Madrid").length,0);
+  assert.equal(searchTasks(groups,projects,"","none","","","UTC").length,34);
+});
+test("Resumen sin tiempo inactivo ni duplicar lo guardado",()=>{
+  const start=Date.parse("2026-12-16T00:00Z");
+  const total=timer=>periodTotal(1000,start,start+86400000,start+60000,timer);
+  const paused={running_since:null,accumulated_ms:999999,pending_days:{
+    a:{ms:10000,first:"2026-12-15T23:10Z"}, b:{ms:5000,first:"2026-12-16T00:00Z"}}};
+  assert.equal(total(paused),6000);
+  assert.equal(total({...paused,running_since:"2026-12-16T00:00:50Z"}),16000);
+  assert.equal(total({running_since:"2026-12-15T23:00Z"}),61000);
+  assert.equal(total(null),1000);
+});

@@ -11,6 +11,7 @@ type ActiveTimer = {
   revision: number;
   task: string;
   project_id: string | null;
+  pending_days: Record<string, { ms: number; first: string }>;
   running_since: string | null;
   accumulated_ms: number;
 };

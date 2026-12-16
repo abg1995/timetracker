@@ -2,7 +2,7 @@
 import { useZone } from "@/components/Preferences";
 
 import { useState } from "react";
-import { deleteTimeEntry } from "@/app/actions";
+import { changeTrash, deleteTimeEntry } from "@/app/actions";
 import { useRouter } from "next/navigation";
 import EditEntryModal from "./EditEntryModal";
 import { Button } from "@/components/ui/button";
@@ -100,7 +100,16 @@ export default function EntryList({
                 >
                   <Play className="h-4 w-4" />
                 </Button>
-
+                <Button variant="ghost" size="icon" aria-label="Mover tarea a papelera"
+                  title="Mover tarea completa a la papelera"
+                  onClick={async () => {
+                    if (!confirm("¿Mover la tarea completa y todas sus sesiones a la papelera?")) return;
+                    const result = await changeTrash("move", entry.id, "task");
+                    if (result.error) return alert(result.error);
+                    router.refresh();
+                  }}>
+                  <Trash2 className="size-4 text-muted-foreground" />
+                </Button>
               </div>
             </Card>
             <details className="px-4 py-2 text-sm">
@@ -119,11 +128,12 @@ export default function EntryList({
                     {new Date(session.start_time).toLocaleString("es-ES", { timeZone: zone })} · {formatDuration(session.duration_ms)}
                     <span className="block text-primary">Editar sesión</span>
                   </button>
-                  <Button variant="ghost" size="icon" aria-label="Borrar esta sesión"
+                  <Button variant="ghost" size="icon" aria-label="Mover sesión a papelera"
                     className="shrink-0 text-destructive"
                     onClick={async () => {
-                      if (confirm("¿Borrar solo esta sesión de " + formatDuration(session.duration_ms) + "?")) {
-                        await deleteTimeEntry(session.id);
+                      if (confirm("¿Mover a la papelera solo esta sesión de " + formatDuration(session.duration_ms) + "?")) {
+                        const result = await deleteTimeEntry(session.id);
+                        if (result.error) return alert(result.error);
                         router.refresh();
                       }
                     }}>

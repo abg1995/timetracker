@@ -39,14 +39,14 @@ export async function loadTasks(
 ) {
   const rows: Session[] = [];
   for (let offset = 0; ; ) {
-    let query = db.from("time_entries").select("*").eq("user_id", userId);
+    let query = db.from("time_entries").select("*").is("trash_id", null).eq("user_id", userId);
     if (since) query = query.gte("start_time", since);
     const { data, error } = await query.order("start_time", { ascending: false })
       .order("id").range(offset, offset + 499);
     if (error) throw error;
     rows.push(...data);
-    if (data.length < 500) break;
+    if (!data.length) break;
     offset += data.length;
   }
-  return groupSessions(rows, since ? Infinity : 20);
+  return groupSessions(rows, Infinity);
 }

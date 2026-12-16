@@ -19,12 +19,12 @@ export default async function CalendarPage() {
   const [{ data: entries }, { data: projects }] = await Promise.all([
     supabase
       .from("time_entries")
-      .select("*, projects(name, color, clients(name))")
+      .select("*, projects(name, color, clients(name))").is("trash_id", null)
       .eq("user_id", user.id)
       .gte("start_time", from.toISOString())
       .lte("start_time", to.toISOString())
       .order("start_time", { ascending: true }),
-    supabase.from("projects").select("*, clients(name)").eq("user_id", user.id),
+    supabase.from("projects").select("*, clients(name)").is("trash_id", null).eq("user_id", user.id),
   ]);
 
   return (

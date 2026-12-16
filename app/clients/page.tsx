@@ -44,7 +44,7 @@ export default function ClientsPage() {
 
   const fetchClients = async () => {
     setLoading(true);
-    const { data } = await supabase.from("clients").select("*").order("name");
+    const { data } = await supabase.from("clients").select("*").is("trash_id", null).order("name");
     setClients(data || []);
     setLoading(false);
   };
@@ -54,8 +54,9 @@ export default function ClientsPage() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (confirm("¿Eliminar este cliente?")) {
-      await deleteClient(id);
+    if (confirm("¿Mover este cliente, sus proyectos y sus registros a la papelera? Podrás restaurarlos juntos.")) {
+      const result = await deleteClient(id);
+      if (result.error) return alert(result.error);
       fetchClients();
     }
   };
@@ -147,7 +148,7 @@ export default function ClientsPage() {
                             onClick={() => handleDelete(client.id)}
                             className="text-destructive"
                           >
-                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                            <Trash2 className="mr-2 h-4 w-4" /> Mover a papelera
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

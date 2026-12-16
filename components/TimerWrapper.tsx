@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import Timer from "./Timer";
 import EntryList from "./EntryList";
 import AddProject from "./AddProject";
-import { Folder, ClipboardList } from "lucide-react";
+import { TimeSummary, TaskSearch } from "./TaskTools";
+import { Folder } from "lucide-react";
 
 type Project = { id: string; name: string; color: string };
 
@@ -42,6 +43,7 @@ export default function TimerWrapper({
 
   return (
     <>
+      <TimeSummary entries={entries} />
       <Timer projects={projects} activeEntry={activeEntry} userId={userId} />
 
       <div className="max-w-3xl mx-auto mt-10">
@@ -69,17 +71,16 @@ export default function TimerWrapper({
       </div>
 
       <div className="max-w-3xl mx-auto mt-12 mb-20">
-        <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
-          <ClipboardList className="h-5 w-5 text-primary" /> Tareas recientes
-        </h2>
-        <EntryList
-          entries={entries}
+        <TaskSearch entries={entries} projects={projects}>
+          {(visible) => <EntryList
+          entries={visible}
           projects={projects}
           // ✅ AQUÍ ESTÁ EL FIX: Convertimos duration_ms null a 0 para que encaje con TimeEntry
           onPlay={(entry) =>
             setActiveEntry({ ...entry, duration_ms: entry.duration_ms || 0 })
           }
-        />
+        />}
+        </TaskSearch>
       </div>
     </>
   );

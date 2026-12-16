@@ -10,7 +10,7 @@ import {
   FolderKanban,
   BarChart3,
   Users,
-  Settings,
+  Trash2, Settings,
   LogOut,
   Menu,
   X,
@@ -23,6 +23,7 @@ const navItems = [
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/clients", label: "Clients", icon: Users },
+  { href: "/trash", label: "Papelera", icon: Trash2 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

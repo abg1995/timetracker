@@ -62,7 +62,7 @@ export default function ReportsPage() {
       const rows: Entry[] = [];
       while (!cancelled) {
         const { data, error } = await supabase.from("time_entries")
-          .select("id,task,start_time,duration_ms,project_id,projects(id,name,color)")
+          .select("id,task,start_time,duration_ms,project_id,projects(id,name,color)").is("trash_id", null)
           .eq("user_id", user.id)
           .order("start_time", { ascending: false }).order("id")
           .range(rows.length, rows.length + 499)

@@ -97,10 +97,11 @@ export default function EditEntryModal({
   };
 
   const handleDelete = async () => {
-    if (confirm("¿Seguro que quieres borrar este registro?")) {
+    if (confirm("¿Mover esta sesión a la papelera?")) {
       try {
-        await deleteTimeEntry(entry.id);
-        showToast("Registro eliminado", "success");
+        const result = await deleteTimeEntry(entry.id);
+        if (result.error) return showToast(result.error, "error");
+        showToast("Sesión en la papelera", "success");
         router.refresh();
         onClose();
       } catch (e) {
@@ -179,7 +180,7 @@ export default function EditEntryModal({
             onClick={handleDelete}
             className="gap-2"
           >
-            <Trash2 className="h-4 w-4" /> Delete
+            <Trash2 className="h-4 w-4" /> Papelera
           </Button>
           <div className="flex gap-2">
             <Button variant="outline" onClick={onClose}>

@@ -1,5 +1,14 @@
 # Time Tracker
 
+## 1.2.0 · Historial, resumen y papelera
+
+- El buscador filtra todo el historial por tarea, proyecto o cliente, sin distinguir acentos. Los límites de fecha son locales e inclusivos. La tarjeta muestra el total completo de la tarea.
+- Hoy y Esta semana (lunes a domingo hasta hoy) incluyen el cronómetro actual y sus pausas guardadas en el servidor. Reports solo suma registros finalizados. Una sesión iniciada en otra zona mantiene el desglose de su zona inicial.
+- La papelera guarda lotes sin caducidad. Cada cliente lleva sus proyectos y registros vigentes. Cada proyecto lleva sus registros vigentes. Los lotes previos se restauran por separado, empezando por el cliente. El borrado definitivo requiere escribir BORRAR.
+- El control de sesión está dentro de Tiempo por día. La papelera junto a Play mueve el grupo completo. Detener el cronómetro antes de mover su tarea o sus proyectos.
+- Supabase requiere la migración tracker_trash una sola vez antes del despliegue. No repetir migraciones anteriores. Conservar la migración si se revierte el código. Una versión anterior puede mostrar registros de la papelera y borrar directamente, por lo que conviene restaurar los lotes antes de volver a la 1.1.
+- Verificación con Node 24 mediante node --experimental-strip-types --test tests/time.test.mjs y npm run build.
+
 ## 1.1.0 · Preferencias y conexión
 
 - Ajustes permite elegir Claro, Oscuro o Sistema. El valor inicial sigue siendo Oscuro.
