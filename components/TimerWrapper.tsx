@@ -7,7 +7,7 @@ import AddProject from "./AddProject";
 import { TimeSummary, TaskSearch } from "./TaskTools";
 import { Folder } from "lucide-react";
 
-type Project = { id: string; name: string; color: string };
+type Project = { rate_cents: number | null; id: string; name: string; color: string };
 
 import type { TaskGroup } from "@/lib/timerGroups";
 
@@ -44,7 +44,7 @@ export default function TimerWrapper({
   return (
     <>
       <TimeSummary entries={entries} />
-      <Timer projects={projects} activeEntry={activeEntry} userId={userId} />
+      <Timer entries={entries} projects={projects} activeEntry={activeEntry} userId={userId} />
 
       <div className="max-w-3xl mx-auto mt-10">
         <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">

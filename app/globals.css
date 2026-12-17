@@ -174,3 +174,8 @@ body {
 html {
   background-color: var(--background);
 }
+
+/* Keep unsaved forms mounted when hiding financial data. */
+[data-private="yes"] .financial {
+  display: none !important;
+}

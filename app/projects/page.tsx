@@ -168,7 +168,7 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      <Budgets projects={projects} reload={fetchProjects}/>
+      <div className="financial"><Budgets projects={projects} reload={fetchProjects}/></div>
       {/* Form crear */}
       {showForm && (
         <Card>

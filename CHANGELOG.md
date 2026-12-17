@@ -1,5 +1,12 @@
 # Time Tracker
 
+## 1.9.0 · Ingresos estimados y privacidad
+
+- Time Tracker muestra el importe de la tarea activa si el proyecto tiene tarifa. Al reanudar se conserva el valor de cada sesión guardada. Las pausas no suman tiempo.
+- Dashboard estima hoy, semana y mes en la zona elegida y muestra el pendiente de todas las facturas emitidas al cargar la página. No se incluyen cobros manuales de Projects ni impuestos en el valor del tiempo.
+- Los importes de los registros recientes corresponden a sus sesiones guardadas. El Dashboard mantiene su lista de siete días.
+- El ojo oculta los importes en pantalla y Documents. Preferencia por navegador. Los PDF y CSV mantienen su contenido. Sin cambios en Supabase.
+
 ## 1.8.0 · Facturas
 
 - Documents → Facturas permite añadir servicios, importar sesiones facturables o crear un borrador desde una propuesta aceptada o proforma. Revisa el precio de origen antes de añadir otras líneas.

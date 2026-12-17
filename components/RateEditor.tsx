@@ -35,7 +35,7 @@ export default function RateEditor({table, id, label, rate, saved}: Props) {
       setBusy(false);
     }
   }
-  return <>
+  return <div className="financial">
     <button className="block min-h-11 text-sm font-medium text-primary underline underline-offset-4"
       aria-label={"Editar tarifa de " + label} onClick={() => {
         setValue(rate ? (rate / 100).toFixed(2).replace(".",",") : "");
@@ -44,7 +44,7 @@ export default function RateEditor({table, id, label, rate, saved}: Props) {
         dialog.current?.showModal();
       }}>{rate ? money(rate) + "/h" : "No facturable"}</button>
     <dialog ref={dialog} aria-label="Tarifa por hora" onCancel={e => { if (busy) e.preventDefault(); }}
-      className="m-auto w-[min(90vw,24rem)] rounded-2xl border bg-card p-5 text-left text-sm font-normal font-sans whitespace-normal text-foreground backdrop:bg-black/60">
+      className="financial m-auto w-[min(90vw,24rem)] rounded-2xl border bg-card p-5 text-left text-sm font-normal font-sans whitespace-normal text-foreground backdrop:bg-black/60">
       <form className="space-y-4" onSubmit={e => {e.preventDefault(); void save();}}>
         <h3 className="text-lg font-semibold break-words">{label}</h3>
         <p className="text-muted-foreground">{table === "projects"
@@ -63,5 +63,5 @@ export default function RateEditor({table, id, label, rate, saved}: Props) {
         </div>
       </form>
     </dialog>
-  </>;
+  </div>;
 }

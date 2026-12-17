@@ -6,6 +6,7 @@ export type Session = {
   project_id: string | null;
   start_time: string;
   duration_ms: number | null;
+  rate_cents: number | null;
   timer_group_id?: string | null;
 };
 

@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 
 type ActiveTimer = {
   session_id: string;
+  timer_group_id: string | null;
+  timer_zone: string;
   revision: number;
   task: string;
   project_id: string | null;

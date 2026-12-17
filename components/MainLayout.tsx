@@ -1,4 +1,5 @@
 "use client";
+import Privacy from "./Privacy";
 
 import { SyncProvider, SyncStatus } from "./Sync";
 import Sidebar from "./Sidebar";
@@ -29,7 +30,7 @@ export default function MainLayout({
       <Sidebar />
       <main className="min-w-0 flex-1 p-4 lg:p-8 overflow-y-auto pt-16 lg:pt-0">
         <SyncStatus />
-        <PomodoroProvider>{children}</PomodoroProvider>
+        <PomodoroProvider><Privacy>{children}</Privacy></PomodoroProvider>
       </main>
       </SyncProvider>
     </div>

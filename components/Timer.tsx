@@ -1,4 +1,6 @@
 "use client";
+import {LiveAmount} from "./Earnings";
+import type { TaskGroup } from "@/lib/timerGroups";
 import { confirmOverlap } from "@/lib/overlap";
 import { useZone } from "@/components/Preferences";
 import { TZDate } from "@date-fns/tz";
@@ -32,7 +34,7 @@ import {
   Hourglass,
 } from "lucide-react";
 
-type Project = { id: string; name: string; color: string };
+type Project = { rate_cents: number | null; id: string; name: string; color: string };
 type TimeEntry = {
   id: string;
   task: string;
@@ -42,10 +44,12 @@ type TimeEntry = {
 };
 
 export default function Timer({
+  entries,
   projects,
   activeEntry,
   userId,
 }: {
+  entries: TaskGroup[];
   projects: Project[];
   activeEntry?: TimeEntry | null;
   userId: string;
@@ -226,6 +230,7 @@ export default function Timer({
             >
               <div className="flex min-w-0 max-w-full flex-wrap items-center justify-center gap-2 font-mono text-3xl font-bold tabular-nums text-foreground sm:text-5xl">
                 {formatTime(elapsedTime)}
+                {ready && displayedTimer && <LiveAmount groups={entries} rate={projects.find(p=>p.id===displayedTimer.project_id)?.rate_cents??null} elapsed={elapsedTime}/> }
                 {isPaused && (
                   <span className="text-sm text-yellow-500">
                     (PAUSADO)

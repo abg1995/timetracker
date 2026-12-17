@@ -1,4 +1,5 @@
 "use client";
+import {summarize,money} from "@/lib/billing";
 import { useZone } from "@/components/Preferences";
 
 import { useState } from "react";
@@ -47,6 +48,7 @@ export default function EntryList({
     <>
       <div className="space-y-2">
         {entries.map(({ latest: entry, sessions, total }) => {
+          const earned = summarize(sessions);
           const days = new Map<string, Entry[]>();
           for (const row of sessions) {
             const date = new Date(row.start_time).toLocaleDateString("es-ES", { timeZone: zone });
@@ -85,6 +87,7 @@ export default function EntryList({
               <div className="flex shrink-0 flex-wrap items-center gap-3 sm:justify-end">
                 <div className="text-lg font-mono font-bold text-primary tabular-nums">
                   {formatDuration(total)}
+                  <span className="financial block text-sm text-right font-medium text-foreground">{earned.billed ? money(earned.cents) : "—"}</span>
                 </div>
 
                 {/* Botón Play para reanudar */}

@@ -225,7 +225,7 @@ export default function ReportsPage() {
         </CardContent>
       </Card>
 
-      {range && <Card>
+      {range && <Card className="financial">
         <CardHeader><CardTitle>Resumen económico</CardTitle></CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-3">
@@ -356,7 +356,7 @@ export default function ReportsPage() {
                   </TableCell>
                   <TableCell className="text-right font-mono text-primary font-bold">
                     {formatHours(e.duration_ms)}
-                    <div className="text-sm text-foreground">{money(amount(e))}</div>
+                    <div className="financial text-sm text-foreground">{money(amount(e))}</div>
                   </TableCell>
                 </TableRow>
               ))}

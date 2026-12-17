@@ -1,4 +1,6 @@
-import { loadTasks } from "@/lib/timerGroups";
+import { Earnings } from "@/components/Earnings";
+import { money, amount, summarize } from "@/lib/billing";
+import { groupSessions, loadTasks } from "@/lib/timerGroups";
 import { getProjects } from "../actions";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
@@ -17,11 +19,28 @@ export default async function DashboardPage() {
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-  const [tasks, projects] = await Promise.all([
-    loadTasks(supabase, user.id, sevenDaysAgo.toISOString()),
-    getProjects(),
+  async function outstanding(){
+    let sum=0;
+    for(let offset=0;;){
+      const {data,error}=await supabase.from("invoices").select("total,paid")
+        .eq("user_id",user!.id).eq("status","sent").order("id").range(offset,offset+499);
+      if(error)return null;
+      if(!data.length)return sum;
+      for(const row of data)sum+=row.total-row.paid;
+      offset+=data.length;
+    }
+  }
+  // Include month boundaries in every supported time zone, retaining the rolling seven-day list.
+  const [history, projects, pending] = await Promise.all([
+    loadTasks(supabase, user.id, new Date(Date.now()-33*86400000).toISOString()),
+    getProjects(),outstanding()
   ]);
-  const recentEntries = tasks.slice(0, 5).map(({ latest, total }) => ({
+  const sessions=history.flatMap(g=>g.sessions);
+  const saved=sessions.map(row=>({start:Date.parse(row.start_time),cents:amount(row)}));
+  const rates=Object.fromEntries(projects.map(p=>[p.id,p.rate_cents]));
+  const tasks=groupSessions(sessions.filter(row=>Date.parse(row.start_time)>=sevenDaysAgo.getTime()));
+  const recentEntries = tasks.slice(0, 5).map(({ latest, total, sessions }) => ({
+    earnings:summarize(sessions),
     ...latest,
     duration_ms: total,
     projects: projects.find((project) => project.id === latest.project_id),
@@ -39,6 +58,8 @@ export default async function DashboardPage() {
           Resumen de tu última semana
         </p>
       </header>
+
+      <Earnings saved={saved} rates={rates} pending={pending}/>
 
       {/* Tarjetas de resumen */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -94,9 +115,9 @@ export default async function DashboardPage() {
               {recentEntries.map((entry) => (
                 <li
                   key={entry.id}
-                  className="flex justify-between items-center py-2 border-b border-border last:border-0"
+                  className="flex flex-wrap gap-2 justify-between items-center py-2 border-b border-border last:border-0"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 wrap-anywhere items-center gap-3">
                     {entry.projects && (
                       <span
                         className="w-3 h-3 rounded-full"
@@ -120,6 +141,7 @@ export default async function DashboardPage() {
                     {Math.floor(((entry.duration_ms || 0) % 3600000) / 60000)
                       .toString()
                       .padStart(2, "0")}
+                    <span className="financial block text-right text-sm text-foreground">{entry.earnings.billed?money(entry.earnings.cents):"—"}</span>
                   </span>
                 </li>
               ))}

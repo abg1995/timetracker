@@ -24,3 +24,35 @@ export function summarize(rows: Session[]) {
 
 const eur = new Intl.NumberFormat("es-ES", {style:"currency", currency:"EUR"});
 export const money = (cents: number) => eur.format(cents / 100);
+
+import { TZDate } from "@date-fns/tz";
+
+type Running = {
+  pending_days: Record<string,{first:string;ms:number}>;
+  running_since:string|null;
+  timer_zone:string;
+};
+
+// Mirror the stop RPC: merge resumed pieces by timer-local date before rounding.
+export function livePieces(timer: Running | null, now:number, rate:number|null) {
+  if (!timer || !rate) return [];
+  const days=new Map(Object.entries(timer.pending_days ?? {}).map(([key,p])=>
+    [key,{start:Date.parse(p.first),ms:p.ms}]));
+  let cursor=timer.running_since ? Date.parse(timer.running_since) : NaN;
+  while(cursor<now){
+    const local=new TZDate(cursor,timer.timer_zone);
+    const key=local.toISOString().slice(0,10);
+    local.setHours(24,0,0,0);
+    const end=Math.min(now,local.getTime());
+    if(!(end>cursor))break;
+    const part=days.get(key)??{start:cursor,ms:0};
+    part.ms+=end-cursor;
+    days.set(key,part);
+    cursor=end;
+  }
+  return Array.from(days.values(),({start,ms})=>({start,cents:amount({duration_ms:ms,rate_cents:rate})}));
+}
+
+export function periodCents(rows:{start:number;cents:number}[],from:number,to:number){
+  return rows.reduce((sum,row)=>row.start>=from&&row.start<=to?sum+row.cents:sum,0);
+}
