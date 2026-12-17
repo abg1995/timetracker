@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useZone } from "./Preferences";
 import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -119,7 +120,7 @@ function Editor({p,ms,cents,reload}:{p:Job;ms:number;cents:number;reload:()=>Pro
       {(p.fixed_cents||p.hour_units||p.scope_text)&&
         <button type="button" disabled={busy||dirty} className={button+" text-red-500"} onClick={clearBudget}>Eliminar presupuesto</button>}
     </form>
-    <p>Solo hay un presupuesto por proyecto. Descarga el PDF antes de sustituirlo o eliminarlo.</p>
+    <p>Este límite es interno. Para guardar una propuesta numerada, abre <Link className="underline text-primary" href={"/documents?project="+p.id}>Documents</Link>. Las descargas rápidas de aquí no se archivan.</p>
     <label className="block">Idioma de los PDF
       <select className={field} value={english?"en":"es"} onChange={e=>{
         setEnglish(e.target.value==="en");

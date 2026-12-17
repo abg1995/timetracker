@@ -1,5 +1,12 @@
 # Time Tracker
 
+## 1.7.0 · Documents
+
+- Presupuestos y proformas numerados por cuenta, año y tipo. El importe inicial procede del proyecto y se guarda como precio cerrado editable al crear el documento.
+- Duplicar y editar conserva el original. El idioma, contacto, fecha y servicios quedan guardados. El PDF se genera al descargarlo.
+- Los estados se cambian manualmente. La papelera propia permite restaurar. No se envían correos, generan facturas fiscales ni actualizan cobros.
+- Las descargas directas de Projects y la copia JSON del tracker no incluyen el archivo de Documents. Aplicar commercial_documents una vez.
+
 ## 1.6.0 · Documentos en español e inglés
 
 - Projects permite eliminar el presupuesto tras confirmar. Se conservan cobros, tarifa, horas y archivos descargados.

@@ -16,14 +16,14 @@ async function logo(){
   canvas.getContext("2d")!.drawImage(image,0,0);
   return canvas.toDataURL("image/png");
 }
-export async function download(p:Job,kind:"report"|"quote"|"proforma",english:boolean,timeZone?:string){
+export async function download(p:Job,kind:"report"|"quote"|"proforma",english:boolean,timeZone?:string,saved?:{number:string;issued:string;owner:Awaited<ReturnType<typeof profile>>}){
   const report=kind==="report";
   const proforma=kind==="proforma";
   const locale=english?"en-GB":"es-ES";
   const currency=new Intl.NumberFormat(locale,{style:"currency",currency:"EUR"});
   const money=(cents:number)=>currency.format(cents/100);
   const hours=(ms:number)=>(ms/3600000).toLocaleString(locale,{maximumFractionDigits:2})+" h";
-  const owner=await profile();
+  const owner=saved?.owner ?? await profile();
   const image=owner.emblem?await logo():null;
   const rows:Row[]=[];
   const db=createClient();
@@ -52,7 +52,7 @@ export async function download(p:Job,kind:"report"|"quote"|"proforma",english:bo
         </View>
       </View>
       <Text style={{fontSize:24,marginTop:20,marginBottom:8}}>{title}</Text>
-      <Text>{[date(new Date()),p.clients?.name].filter(Boolean).join("  ·  ")}</Text>
+      <Text>{[saved?.number,date(saved?new Date(saved.issued+"T12:00:00Z"):new Date()),p.clients?.name].filter(Boolean).join("  ·  ")}</Text>
       <Text style={{fontSize:16,marginVertical:12}}>{p.name}</Text>
       {report?<View>
         <Text style={{marginBottom:12}}>{english?"Entire project":"Todo el proyecto"}  ·  {hours(totals.billed)} {english?"billable":"facturables"}  ·  {hours(totals.free)} {english?"non-billable":"no facturables"}</Text>
@@ -78,7 +78,7 @@ export async function download(p:Job,kind:"report"|"quote"|"proforma",english:bo
   </Document>).toBlob();
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  a.download=(report?(english?"time-report-":"informe-"):proforma?"proforma-":english?"quotation-":"presupuesto-")+(english?"en-":"es-")+p.name+".pdf";
+  a.download=saved?saved.number+".pdf":(report?(english?"time-report-":"informe-"):proforma?"proforma-":english?"quotation-":"presupuesto-")+(english?"en-":"es-")+p.name+".pdf";
   document.body.append(a);
   a.click();
   a.remove();
