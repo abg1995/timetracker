@@ -58,9 +58,27 @@ function Editor({p,ms,cents,reload}:{p:Job;ms:number;cents:number;reload:()=>Pro
   const [msg,setMsg]=useState("");
   const [fixed,setFixed]=useState(!!p.fixed_cents);
   const zone=useZone();
-  async function download(report:boolean){
+  const [english,setEnglish]=useState(false);
+  useEffect(()=>{
+    try {setEnglish(localStorage.getItem("tracker.pdfLanguage")==="en");} catch {}
+  },[]);
+  async function clearBudget(){
+    if(!window.confirm("¿Eliminar el presupuesto de «"+p.name+"»? Se borrarán el precio acordado, el límite y la descripción. Se conservarán el proyecto, la tarifa, las horas y los cobros. No se puede deshacer."))return;
+    setBusy(true);
+    try {
+      let q=createClient().from("projects").update({fixed_cents:null,hour_units:null,scope_text:null})
+        .eq("id",p.id).is("trash_id",null);
+      for(const k of ["fixed_cents","hour_units","scope_text"] as const)
+        q=p[k]==null?q.is(k,null):q.eq(k,p[k]);
+      const {error}=await q.select("id").single();
+      if(error)throw error;
+      await reload();
+    } catch {setMsg("No se pudo eliminar. Recarga para comprobar si ha cambiado.");}
+    finally {setBusy(false);}
+  }
+  async function download(kind:"report"|"quote"|"proforma"){
     setBusy(true);setMsg("");
-    try{await (await import("./ProjectPDF")).download(p,report,zone==="auto"?undefined:zone||undefined);}
+    try{await (await import("./ProjectPDF")).download(p,kind,english,zone==="auto"?undefined:zone||undefined);}
     catch{setMsg("No se pudo generar el PDF. Revisa tu conexión e inténtalo de nuevo.");}
     finally{setBusy(false);}
   }
@@ -98,10 +116,23 @@ function Editor({p,ms,cents,reload}:{p:Job;ms:number;cents:number;reload:()=>Pro
       <label>Total recibido (€)<input className={field} name="paid" inputMode="decimal" defaultValue={(p.received_cents||0)/100||""}/></label>
       <label className="sm:col-span-2">Servicios incluidos en el presupuesto<textarea className={field} name="scope" rows={3} maxLength={1000} defaultValue={p.scope_text??""}/></label>
       <button disabled={busy} className={button+" bg-primary text-primary-foreground"}>Guardar presupuesto</button>
+      {(p.fixed_cents||p.hour_units||p.scope_text)&&
+        <button type="button" disabled={busy||dirty} className={button+" text-red-500"} onClick={clearBudget}>Eliminar presupuesto</button>}
     </form>
+    <p>Solo hay un presupuesto por proyecto. Descarga el PDF antes de sustituirlo o eliminarlo.</p>
+    <label className="block">Idioma de los PDF
+      <select className={field} value={english?"en":"es"} onChange={e=>{
+        setEnglish(e.target.value==="en");
+        try {localStorage.setItem("tracker.pdfLanguage",e.target.value);} catch {}
+      }}>
+        <option value="es">Español</option><option value="en">English</option>
+      </select>
+    </label>
+    <p className="text-muted-foreground">Los textos que escribas no se traducen. La proforma usa el total presupuestado en euros, sin descontar cobros. No es una factura fiscal.</p>
     <div className="flex flex-wrap gap-2">
-      <button disabled={busy||dirty||!cap} className={button} onClick={()=>download(false)}>Presupuesto PDF</button>
-      <button disabled={busy||dirty} className={button} onClick={()=>download(true)}>Informe PDF · todo el proyecto</button>
+      <button disabled={busy||dirty||!cap} className={button} onClick={()=>download("quote")}>Presupuesto PDF</button>
+      <button disabled={busy||dirty||!cap} className={button} onClick={()=>download("proforma")}>Factura proforma PDF</button>
+      <button disabled={busy||dirty} className={button} onClick={()=>download("report")}>Informe PDF · todo el proyecto</button>
     </div>
     <p role="status">{msg||(dirty?"Guarda los cambios antes de descargar.":busy?"Procesando…":"")}</p>
   </div>;

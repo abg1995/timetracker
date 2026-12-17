@@ -1,8 +1,8 @@
 "use client";
 import { Document, Page, Text, View, Image, pdf } from "@react-pdf/renderer";
 import { createClient } from "@/utils/supabase/client";
-import { amount, money, summarize } from "@/lib/billing";
-import { hours, quote, type Job } from "@/lib/budget";
+import { amount, summarize } from "@/lib/billing";
+import { quote, type Job } from "@/lib/budget";
 import { profile } from "./BusinessProfile";
 
 type Row = {task:string; duration_ms:number; rate_cents:number|null; start_time:string};
@@ -16,7 +16,13 @@ async function logo(){
   canvas.getContext("2d")!.drawImage(image,0,0);
   return canvas.toDataURL("image/png");
 }
-export async function download(p:Job,report:boolean,timeZone?:string){
+export async function download(p:Job,kind:"report"|"quote"|"proforma",english:boolean,timeZone?:string){
+  const report=kind==="report";
+  const proforma=kind==="proforma";
+  const locale=english?"en-GB":"es-ES";
+  const currency=new Intl.NumberFormat(locale,{style:"currency",currency:"EUR"});
+  const money=(cents:number)=>currency.format(cents/100);
+  const hours=(ms:number)=>(ms/3600000).toLocaleString(locale,{maximumFractionDigits:2})+" h";
   const owner=await profile();
   const image=owner.emblem?await logo():null;
   const rows:Row[]=[];
@@ -30,8 +36,11 @@ export async function download(p:Job,report:boolean,timeZone?:string){
     rows.push(...data);
   }
   const totals=summarize(rows);
-  const date=(d:Date)=>d.toLocaleDateString("es-ES",{timeZone});
-  const title=report?"Informe de horas":"Presupuesto";
+  const date=(d:Date)=>d.toLocaleDateString(locale,{timeZone,day:"numeric",month:"short",year:"numeric"});
+  const title=english?(report?"Time report":proforma?"Pro forma invoice":"Quotation"):
+    (report?"Informe de horas":proforma?"Factura proforma":"Presupuesto");
+  const totalLabel=english?(report?"Value of work":p.fixed_cents?"Total price":"Estimated total"):
+    (report?"Valor del trabajo":p.fixed_cents?"Precio total":"Total estimado");
   const blob=await pdf(<Document title={title+" · "+p.name}>
     <Page size="A4" style={{padding:42,paddingBottom:65,color:"#063B50",fontSize:11}}>
       <View style={{flexDirection:"row",alignItems:"center",borderBottom:"2 solid #B99A59",paddingBottom:14}}>
@@ -46,27 +55,30 @@ export async function download(p:Job,report:boolean,timeZone?:string){
       <Text>{[date(new Date()),p.clients?.name].filter(Boolean).join("  ·  ")}</Text>
       <Text style={{fontSize:16,marginVertical:12}}>{p.name}</Text>
       {report?<View>
-        <Text style={{marginBottom:12}}>Todo el proyecto  ·  {hours(totals.billed)} facturables  ·  {hours(totals.free)} no facturables</Text>
+        <Text style={{marginBottom:12}}>{english?"Entire project":"Todo el proyecto"}  ·  {hours(totals.billed)} {english?"billable":"facturables"}  ·  {hours(totals.free)} {english?"non-billable":"no facturables"}</Text>
         {rows.map((r,i)=><View key={i} wrap={false} style={{flexDirection:"row",fontSize:9,paddingVertical:6,borderBottom:"1 solid #dde6e7"}}>
-          <Text style={{width:65}}>{date(new Date(r.start_time))}</Text>
+          <Text style={{width:80}}>{date(new Date(r.start_time))}</Text>
           <Text style={{flex:1}}>{r.task}</Text>
           <Text style={{width:60,textAlign:"right"}}>{hours(r.duration_ms)}</Text>
-          <Text style={{width:85,textAlign:"right"}}>{r.rate_cents?money(r.rate_cents)+"/h":"No facturable"}</Text>
+          <Text style={{width:85,textAlign:"right"}}>{r.rate_cents?money(r.rate_cents)+"/h":english?"Non-billable":"No facturable"}</Text>
           <Text style={{width:80,textAlign:"right"}}>{money(amount(r))}</Text>
         </View>)}
       </View>:<View>
         <Text style={{marginBottom:14}}>{p.scope_text||""}</Text>
-        <Text>{p.fixed_cents?"Precio cerrado":hours(p.hour_units!*36000)+" × "+money(p.rate_cents!)+"/h"}</Text>
+        <Text>{p.fixed_cents?(english?"Fixed price":"Precio cerrado"):hours(p.hour_units!*36000)+" × "+money(p.rate_cents!)+"/h"}</Text>
       </View>}
       <Text wrap={false} style={{marginTop:18,backgroundColor:"#063B50",color:"white",padding:14,fontSize:15}}>
-        {report?"Valor del trabajo":p.fixed_cents?"Precio total":"Total estimado"} · {money(report?totals.cents:quote(p)!)}
+        {totalLabel} · {money(report?totals.cents:quote(p)!)}
       </Text>
+      {proforma&&<Text style={{marginTop:14,fontSize:10}}>{english?
+        "Pro forma only. Not a tax invoice. Payments received have not been deducted.":
+        "Documento proforma sin validez fiscal. No se han descontado los pagos recibidos."}</Text>}
       <Text fixed style={{position:"absolute",bottom:26,right:42,fontSize:9}} render={({pageNumber,totalPages})=>pageNumber+" / "+totalPages}/>
     </Page>
   </Document>).toBlob();
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  a.download=(report?"informe-":"presupuesto-")+p.name+".pdf";
+  a.download=(report?(english?"time-report-":"informe-"):proforma?"proforma-":english?"quotation-":"presupuesto-")+(english?"en-":"es-")+p.name+".pdf";
   document.body.append(a);
   a.click();
   a.remove();

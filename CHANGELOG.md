@@ -1,5 +1,11 @@
 # Time Tracker
 
+## 1.6.0 · Documentos en español e inglés
+
+- Projects permite eliminar el presupuesto tras confirmar. Se conservan cobros, tarifa, horas y archivos descargados.
+- El idioma de los PDF de proyecto se recuerda en el dispositivo. Los textos propios se mantienen sin traducir.
+- La proforma usa el presupuesto completo en EUR. No es una factura fiscal ni un cálculo del saldo pendiente.
+
 ## 1.5.0 · Presupuestos y cobros
 
 - Projects permite definir precio cerrado o estimación según tarifa actual y horas decimales. El consumo incluye todos los tiempos finalizados y solo los importes facturables. Avisos visuales al 80 %, 90 %, 100 % y por exceso.
