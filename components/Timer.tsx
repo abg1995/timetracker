@@ -1,4 +1,5 @@
 "use client";
+import { confirmOverlap } from "@/lib/overlap";
 import { useZone } from "@/components/Preferences";
 import { TZDate } from "@date-fns/tz";
 
@@ -133,6 +134,7 @@ export default function Timer({
 
     try {
       setSaving(true);
+      if (!await confirmOverlap(startDateTime.toISOString(), durationMs)) return;
       await saveTimeEntry(
         taskName,
         startDateTime.toISOString(),

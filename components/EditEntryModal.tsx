@@ -1,4 +1,5 @@
 "use client";
+import { confirmOverlap } from "@/lib/overlap";
 import { useZone } from "@/components/Preferences";
 import { TZDate } from "@date-fns/tz";
 
@@ -79,6 +80,7 @@ export default function EditEntryModal({
         return;
       }
       const ms = resized ? durationMs! : entry.duration_ms ?? 0;
+      if ((moved || resized) && !await confirmOverlap(startISO, ms, entry.id)) return;
       await updateTimeEntry(entry.id, {
         task,
         project_id: projectId || null,

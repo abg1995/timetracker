@@ -1,3 +1,4 @@
+import BackupPanel from "@/components/BackupPanel";
 import { PreferenceFields } from "@/components/Preferences";
 import { version } from "@/package.json";
 import { createClient } from "@/utils/supabase/server";
@@ -39,6 +40,7 @@ export default async function SettingsPage() {
         </CardContent>
       </Card>
 
+      <BackupPanel />
       <DangerZone />
       <p className="text-center text-sm text-muted-foreground">Time Tracker · v{version}</p>
     </div>

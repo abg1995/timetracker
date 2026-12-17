@@ -1,5 +1,12 @@
 # Time Tracker
 
+## 1.3.0 · Copias y solapamientos
+
+- Ajustes permite descargar un JSON sin cifrar de clientes, proyectos y registros finalizados. Detener antes el cronómetro. Se excluyen papelera, preferencias y Pomodoro.
+- Restauración en la misma cuenta con vista previa. Solo añade elementos ausentes, conserva los cambios y omite los elementos en papelera y sus dependientes. No recupera versiones anteriores de registros existentes.
+- Avisos antes de guardar horas manuales, cambiar intervalos y recuperar sesiones. Los intervalos agrupados pueden incluir pausas. El aviso permite continuar.
+- Aplicar una sola vez tracker_backup antes del despliegue.
+
 ## 1.2.0 · Historial, resumen y papelera
 
 - El buscador filtra todo el historial por tarea, proyecto o cliente, sin distinguir acentos. Los límites de fecha son locales e inclusivos. La tarjeta muestra el total completo de la tarea.
