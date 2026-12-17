@@ -1,5 +1,13 @@
 # Time Tracker
 
+## 1.8.0 · Facturas
+
+- Documents → Facturas permite añadir servicios, importar sesiones facturables o crear un borrador desde una propuesta aceptada o proforma. Revisa el precio de origen antes de añadir otras líneas.
+- Emisión manual con número anual por cuenta. El PDF se envía fuera de la aplicación. Impuesto porcentual opcional y campos de identificación libres. No hay validación fiscal.
+- Los borradores reservan sesiones. Cancelar sin pagos las libera. Los cobros parciales se confirman individualmente y no se pueden deshacer desde la interfaz.
+- El resumen solo considera facturas emitidas. El saldo vencido forma parte del pendiente. Los cobros de Projects son independientes. Las facturas quedan fuera del JSON de respaldo.
+- Aplicar invoices una sola vez antes del despliegue.
+
 ## 1.7.0 · Documents
 
 - Presupuestos y proformas numerados por cuenta, año y tipo. El importe inicial procede del proyecto y se guarda como precio cerrado editable al crear el documento.

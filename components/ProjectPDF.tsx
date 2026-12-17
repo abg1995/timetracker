@@ -6,7 +6,7 @@ import { quote, type Job } from "@/lib/budget";
 import { profile } from "./BusinessProfile";
 
 type Row = {task:string; duration_ms:number; rate_cents:number|null; start_time:string};
-async function logo(){
+export async function logo(){
   const image=new window.Image();
   image.src="/emblema.webp";
   await image.decode();

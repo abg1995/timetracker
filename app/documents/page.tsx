@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -96,6 +97,7 @@ export default function Documents(){
       <div className="flex flex-wrap gap-2">
         {(["quote","proforma","trash"] as const).map(k=><button key={k} className={tab===k?primary:btn} onClick={()=>setTab(k)}>
           {k==="quote"?"Presupuestos":k==="proforma"?"Proformas":"Papelera"}</button>)}
+        <Link className={btn} href="/documents/invoices">Facturas</Link>
         <button disabled={busy||!jobs.length} className={btn} onClick={()=>start(jobs[0])}>+ Nuevo presupuesto</button>
       </div>
       {busy?<p>Procesando…</p>:!visible.length&&<p>{!jobs.length?"Crea un proyecto para empezar.":tab==="proforma"?"Convierte un presupuesto aceptado en proforma.":"No hay documentos aquí."}</p>}
@@ -112,6 +114,7 @@ export default function Documents(){
               </select>
               <button className={btn} onClick={()=>void run(async()=>{await (await import("@/components/ProjectPDF")).download(job,d.kind,english,"UTC",{owner,issued:d.issued,number:d.number});})}>PDF</button>
               <button className={btn} onClick={()=>setDraft({job,english,kind:d.kind,source:d.number})}>Duplicar y editar</button>
+              {(d.status==="accepted"||d.kind==="proforma")&&<Link className={btn} href={"/documents/invoices?source="+d.number}>Crear factura</Link>}
               {d.status==="accepted"&&d.kind==="quote"&&<button className={primary} onClick={()=>setDraft({job,english,kind:"proforma",source:d.number})}>Crear proforma</button>}
               <button className={btn} onClick={()=>{if(confirm("¿Mover "+d.number+" a la papelera?"))update(d,{trashed:true});}}>Eliminar</button>
             </>}
