@@ -1,4 +1,5 @@
 "use client";
+import RateEditor from "@/components/RateEditor";
 
 import { useState, useEffect, useMemo } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -25,6 +26,7 @@ import {
 } from "lucide-react";
 
 type Project = {
+  rate_cents: number | null;
   id: string;
   name: string;
   color: string;
@@ -299,7 +301,7 @@ export default function ProjectsPage() {
                       Tracked
                     </th>
                     <th className="p-3 text-xs font-semibold text-muted-foreground uppercase">
-                      Progress
+                      Tarifa
                     </th>
                     <th className="p-3 text-xs font-semibold text-muted-foreground uppercase">
                       Access
@@ -336,7 +338,10 @@ export default function ProjectsPage() {
                       <td className="p-3 text-sm text-foreground font-mono">
                         {formatHours(p.time_entries)}
                       </td>
-                      <td className="p-3 text-sm text-muted-foreground">-</td>
+                      <td className="p-3">
+                        <RateEditor table="projects" id={p.id} label={p.name} rate={p.rate_cents}
+                          saved={rate_cents => setProjects(rows => rows.map(row => row.id === p.id ? {...row, rate_cents} : row))} />
+                      </td>
                       <td className="p-3 text-sm text-foreground">Public</td>
                       <td className="p-3 text-right">
                         <Button

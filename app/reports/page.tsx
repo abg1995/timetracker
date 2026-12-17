@@ -1,4 +1,6 @@
 "use client";
+import RateEditor from "@/components/RateEditor";
+import { amount, money, summarize } from "@/lib/billing";
 import { useZone } from "@/components/Preferences";
 import { reportRange, csvField } from "@/lib/time";
 import dynamic from "next/dynamic";
@@ -35,6 +37,7 @@ import { Download, BarChart3, PieChart, Calendar } from "lucide-react";
 
 type Project = { id: string; name: string; color: string };
 type Entry = {
+  rate_cents: number | null;
   id: string;
   task: string;
   start_time: string;
@@ -62,7 +65,7 @@ export default function ReportsPage() {
       const rows: Entry[] = [];
       while (!cancelled) {
         const { data, error } = await supabase.from("time_entries")
-          .select("id,task,start_time,duration_ms,project_id,projects(id,name,color)").is("trash_id", null)
+          .select("id,rate_cents,task,start_time,duration_ms,project_id,projects(id,name,color)").is("trash_id", null)
           .eq("user_id", user.id)
           .order("start_time", { ascending: false }).order("id")
           .range(rows.length, rows.length + 499)
@@ -93,6 +96,7 @@ export default function ReportsPage() {
     (acc, e) => acc + (e.duration_ms || 0),
     0,
   );
+  const summary = summarize(filteredEntries);
   const totalHours = (totalMs / 3600000).toFixed(2);
 
   // Agrupar por proyecto
@@ -123,12 +127,15 @@ export default function ReportsPage() {
     (ms / 3600000).toFixed(2).replace(".", ",") + "h";
 
   const exportCSV = () => {
-    const headers = ["Task", "Project", "Start", "Duration (h)"];
+    const headers = ["Task", "Project", "Start", "Duration (h)", "Billable", "EUR/h", "Amount (EUR)"];
     const rows = filteredEntries.map((e) => [
       e.task,
       e.projects?.name || "Sin proyecto",
       new Date(e.start_time).toLocaleString("es-ES", { timeZone: zone }),
       (e.duration_ms / 3600000).toFixed(2),
+      e.rate_cents ? "Yes" : "No",
+      e.rate_cents ? (e.rate_cents / 100).toFixed(2) : "",
+      (amount(e) / 100).toFixed(2),
     ]);
     const csv = [headers, ...rows].map((r) => r.map(csvField).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -217,6 +224,19 @@ export default function ReportsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {range && <Card>
+        <CardHeader><CardTitle>Resumen económico</CardTitle></CardHeader>
+        <CardContent>
+          <dl className="grid gap-4 sm:grid-cols-3">
+            {[["Facturable", formatHours(summary.billed)], ["No facturable", formatHours(summary.free)],
+              ["Importe estimado", money(summary.cents)]].map(([title, value]) =>
+              <div key={title}><dt className="text-sm text-muted-foreground">{title}</dt>
+                <dd className="text-xl font-semibold tabular-nums break-words">{value}</dd></div>)}
+          </dl>
+          <p className="mt-3 text-xs text-muted-foreground">Solo registros finalizados. Edita la tarifa bajo cada tarea en el detalle.</p>
+        </CardContent>
+      </Card>}
 
       {/* Gráficas simplificadas (barras por proyecto) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -312,6 +332,8 @@ export default function ReportsPage() {
                 <TableRow key={e.id}>
                   <TableCell className="font-medium text-foreground">
                     {e.task}
+                    <RateEditor table="time_entries" id={e.id} label={e.task} rate={e.rate_cents}
+                      saved={rate_cents => setEntries(rows => rows.map(row => row.id === e.id ? {...row, rate_cents} : row))} />
                   </TableCell>
                   <TableCell className="text-foreground">
                     <div className="flex items-center gap-2">
@@ -334,6 +356,7 @@ export default function ReportsPage() {
                   </TableCell>
                   <TableCell className="text-right font-mono text-primary font-bold">
                     {formatHours(e.duration_ms)}
+                    <div className="text-sm text-foreground">{money(amount(e))}</div>
                   </TableCell>
                 </TableRow>
               ))}

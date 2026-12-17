@@ -1,5 +1,11 @@
 # Time Tracker
 
+## 1.4.0 · Tarifas y horas facturables
+
+- Projects permite fijar una tarifa por hora en EUR. Se copia al guardar una entrada manual o detener el cronómetro. El historial existente permanece como no facturable.
+- Reports permite cambiar cada registro por separado. El resumen y el CSV calculan el importe estimado a partir de los milisegundos trabajados y redondean por registro al céntimo. No incluyen impuestos, facturas ni cobros.
+- Las copias nuevas conservan tarifas. Las antiguas recuperan registros sin tarifa. Aplicar tracker_rates una sola vez antes del despliegue.
+
 ## 1.3.0 · Copias y solapamientos
 
 - Ajustes permite descargar un JSON sin cifrar de clientes, proyectos y registros finalizados. Detener antes el cronómetro. Se excluyen papelera, preferencias y Pomodoro.
