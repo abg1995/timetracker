@@ -1,4 +1,6 @@
 "use client";
+import Budgets from "@/components/Budgets";
+import type { Budget } from "@/lib/budget";
 import RateEditor from "@/components/RateEditor";
 
 import { useState, useEffect, useMemo } from "react";
@@ -25,7 +27,7 @@ import {
   Settings,
 } from "lucide-react";
 
-type Project = {
+type Project = Budget & {
   rate_cents: number | null;
   id: string;
   name: string;
@@ -166,6 +168,7 @@ export default function ProjectsPage() {
         </div>
       </div>
 
+      <Budgets projects={projects} reload={fetchProjects}/>
       {/* Form crear */}
       {showForm && (
         <Card>

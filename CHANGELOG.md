@@ -1,5 +1,12 @@
 # Time Tracker
 
+## 1.5.0 · Presupuestos y cobros
+
+- Projects permite definir precio cerrado o estimación según tarifa actual y horas decimales. El consumo incluye todos los tiempos finalizados y solo los importes facturables. Avisos visuales al 80 %, 90 %, 100 % y por exceso.
+- El importe recibido es acumulado y manual. No aparece en los PDF. El presupuesto por horas se recalcula si cambia la tarifa del proyecto. Los registros conservan sus tarifas.
+- Ajustes guarda la identidad profesional para los nuevos PDF de Projects. El emblema se incluye como recurso público. El informe incluye todo el proyecto, también las tareas no facturables.
+- La copia JSON incluye los campos de presupuesto y cobros. El perfil se guarda por cuenta fuera de la copia. Moneda EUR. Aplicar budgets una sola vez.
+
 ## 1.4.0 · Tarifas y horas facturables
 
 - Projects permite fijar una tarifa por hora en EUR. Se copia al guardar una entrada manual o detener el cronómetro. El historial existente permanece como no facturable.

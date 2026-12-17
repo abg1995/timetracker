@@ -1,3 +1,4 @@
+import BusinessProfile from "@/components/BusinessProfile";
 import BackupPanel from "@/components/BackupPanel";
 import { PreferenceFields } from "@/components/Preferences";
 import { version } from "@/package.json";
@@ -22,6 +23,7 @@ export default async function SettingsPage() {
       </h1>
 
       <PreferenceFields />
+      <BusinessProfile />
       <Card>
         <CardHeader>
           <CardTitle className="text-foreground flex items-center gap-2">
