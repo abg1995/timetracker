@@ -1,5 +1,14 @@
 # Time Tracker
 
+## 1.9.2 · Idioma de exportación
+
+- Reports permite elegir español o inglés para PDF y CSV. La preferencia se comparte con Projects en este navegador. Los nombres y descripciones se conservan tal como se escribieron. El CSV sigue detallando las sesiones.
+
+## 1.9.1 · PDF de horas por tarea
+
+- Reports agrupa las sesiones dentro del periodo por proyecto y nombre de tarea, ignorando mayúsculas y espacios repetidos. Se suman los milisegundos antes de mostrar la duración.
+- El PDF de horas de Projects suma las duraciones y los importes históricos por tarea sin mostrar las fechas de cada sesión. El historial, el CSV y las facturas mantienen su formato.
+
 ## 1.9.0 · Ingresos estimados y privacidad
 
 - Time Tracker muestra el importe de la tarea activa si el proyecto tiene tarifa. Al reanudar se conserva el valor de cada sesión guardada. Las pausas no suman tiempo.

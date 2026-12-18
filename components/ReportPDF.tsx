@@ -1,129 +1,41 @@
 "use client";
-
-import {
-  Document,
-  Page,
-  Text,
-  View,
-  StyleSheet,
-  PDFDownloadLink,
-} from "@react-pdf/renderer";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { reportTasks, duration } from "../lib/reportTasks";
 
 type Entry = {
-  id: string;
+  project_id: string | null;
   task: string;
-  start_time: string;
   duration_ms: number | null;
-  projects: { name: string; color: string } | null;
+  projects: {name: string} | null;
 };
 
-const styles = StyleSheet.create({
-  page: { padding: 30, fontFamily: "Helvetica", backgroundColor: "#ffffff" },
-  header: { fontSize: 18, marginBottom: 4, color: "#1e3a5f" },
-  subheader: { fontSize: 12, marginBottom: 16, color: "#64748b" },
-  total: {
-    fontSize: 24,
-    marginBottom: 20,
-    color: "#3b82f6",
-    fontWeight: "bold",
-  },
-  tableHeader: {
-    flexDirection: "row",
-    backgroundColor: "#f1f5f9",
-    padding: 8,
-    marginBottom: 2,
-    fontSize: 10,
-    fontWeight: "bold",
-    color: "#475569",
-  },
-  row: {
-    flexDirection: "row",
-    padding: 8,
-    fontSize: 10,
-    borderBottom: "1px solid #e2e8f0",
-  },
-  colProject: { width: "25%" },
-  colDesc: { width: "50%" },
-  colDur: { width: "25%", textAlign: "right", fontFamily: "Courier" },
-  footer: { marginTop: 20, fontSize: 8, color: "#94a3b8", textAlign: "center" },
-});
-
-const formatMs = (ms: number) => {
-  const totalSec = Math.floor(ms / 1000);
-  const h = Math.floor(totalSec / 3600)
-    .toString()
-    .padStart(2, "0");
-  const m = Math.floor((totalSec % 3600) / 60)
-    .toString()
-    .padStart(2, "0");
-  const s = (totalSec % 60).toString().padStart(2, "0");
-  return `${h}:${m}:${s}`;
-};
-
-export default function ReportPDF({
-  entries,
-  dateFrom,
-  dateTo,
-}: {
+export default function ReportPDF({ entries, dateFrom, dateTo, english }: {
   entries: Entry[];
+  english: boolean;
   dateFrom: string;
   dateTo: string;
 }) {
-  const totalMs = entries.reduce((a, e) => a + (e.duration_ms || 0), 0);
-
-  // Agrupar por proyecto
-  const byProject: Record<string, { entries: Entry[]; ms: number }> = {};
-  entries.forEach((e) => {
-    const name = e.projects?.name || "Sin proyecto";
-    if (!byProject[name]) byProject[name] = { entries: [], ms: 0 };
-    byProject[name].entries.push(e);
-    byProject[name].ms += e.duration_ms || 0;
-  });
-
-  return (
-    <Document>
-      <Page size="A4" style={styles.page}>
-        <Text style={styles.header}>Summary report</Text>
-        <Text style={styles.subheader}>
-          {dateFrom} - {dateTo}
-        </Text>
-        <Text style={styles.total}>Total: {formatMs(totalMs)}</Text>
-
-        <View style={styles.tableHeader}>
-          <Text style={styles.colProject}>PROJECT</Text>
-          <Text style={styles.colDesc}>DESCRIPTION</Text>
-          <Text style={styles.colDur}>DURATION</Text>
+  const title = english ? "Time summary" : "Resumen de horas";
+  const projects = reportTasks(entries, english ? "No project" : "Sin proyecto");
+  const total = projects.reduce((sum,p)=>sum+p.ms,0);
+  return <Document title={title} language={english ? "en-GB" : "es-ES"}>
+    <Page size="A4" style={{padding:42,paddingBottom:62,fontFamily:"Helvetica",color:"#103b50",fontSize:10}}>
+      <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",paddingBottom:18,borderBottom:"2 solid #b79a60"}}>
+        <View><Text style={{fontSize:24,fontFamily:"Helvetica-Bold"}}>{title}</Text>
+          <Text style={{marginTop:7,color:"#466273"}}>{dateFrom} – {dateTo}</Text></View>
+        <View style={{textAlign:"right"}}><Text style={{fontSize:9,letterSpacing:1}}>{english ? "TOTAL HOURS" : "HORAS TOTALES"}</Text>
+          <Text style={{fontSize:21,marginTop:5,fontFamily:"Courier-Bold"}}>{duration(total)}</Text></View>
+      </View>
+      {projects.map((p,i)=><View key={i} style={{marginTop:20}}>
+        <View minPresenceAhead={28} wrap={false} style={{flexDirection:"row",backgroundColor:"#103b50",padding:10,color:"white",fontFamily:"Helvetica-Bold"}}>
+          <Text style={{flex:1}}>{p.name}</Text><Text style={{fontFamily:"Courier-Bold"}}>{duration(p.ms)}</Text>
         </View>
-
-        {Object.entries(byProject).map(([projectName, group]) => (
-          <View key={projectName}>
-            {/* Fila del proyecto */}
-            <View
-              style={{
-                ...styles.row,
-                backgroundColor: "#f8fafc",
-                fontWeight: "bold",
-              }}
-            >
-              <Text style={styles.colProject}>{projectName}</Text>
-              <Text style={styles.colDesc}></Text>
-              <Text style={styles.colDur}>{formatMs(group.ms)}</Text>
-            </View>
-            {/* Filas de tareas */}
-            {group.entries.map((e) => (
-              <View key={e.id} style={styles.row}>
-                <Text style={styles.colProject}></Text>
-                <Text style={styles.colDesc}>{e.task}</Text>
-                <Text style={styles.colDur}>
-                  {formatMs(e.duration_ms || 0)}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ))}
-
-        <Text style={styles.footer}>Generated by MyTracker</Text>
-      </Page>
-    </Document>
-  );
+        {p.tasks.map((t,j)=><View key={j} wrap={false} style={{flexDirection:"row",padding:10,borderBottom:"1 solid #dce5e8"}}>
+          <Text style={{flex:1,paddingRight:18}}>{t.title}</Text>
+          <Text style={{fontFamily:"Courier"}}>{duration(t.ms)}</Text>
+        </View>)}
+      </View>)}
+      <Text fixed style={{position:"absolute",bottom:30,right:42,fontSize:9,color:"#466273"}} render={({pageNumber,totalPages})=>pageNumber+" / "+totalPages}/>
+    </Page>
+  </Document>;
 }

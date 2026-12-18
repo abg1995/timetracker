@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import ReportPDF from "./ReportPDF";
 
 type Entry = {
+  project_id: string | null;
   id: string;
   task: string;
   start_time: string;
@@ -18,16 +19,18 @@ export default function ExportPDFButton({
   dateFrom,
   dateTo,
   fileName,
+  english,
 }: {
   entries: Entry[];
   dateFrom: string;
   dateTo: string;
   fileName: string;
+  english: boolean;
 }) {
   return (
     <PDFDownloadLink
       document={
-        <ReportPDF entries={entries} dateFrom={dateFrom} dateTo={dateTo} />
+        <ReportPDF english={english} entries={entries} dateFrom={dateFrom} dateTo={dateTo} />
       }
       fileName={fileName}
     >

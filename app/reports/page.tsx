@@ -50,6 +50,12 @@ type FilterType = "today" | "week" | "month" | "year" | "custom";
 
 export default function ReportsPage() {
   const zone = useZone();
+  const [english, setEnglish] = useState(false);
+  useEffect(() => {
+    try { setEnglish(localStorage.getItem("tracker.pdfLanguage") === "en"); } catch {}
+  }, []);
+  const locale = english ? "en-GB" : "es-ES";
+  const exportName = english ? "report-en" : "informe-es";
   const [entries, setEntries] = useState<Entry[]>([]);
   const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
   const [filter, setFilter] = useState<FilterType>("week");
@@ -89,8 +95,8 @@ export default function ReportsPage() {
     const t = Date.parse(entry.start_time);
     return t >= range.from.getTime() && t <= range.to.getTime();
   }) : [], [entries, range]);
-  const dateFromLabel = range?.from.toLocaleDateString("es-ES", { timeZone: zone }) ?? "";
-  const dateToLabel = range?.to.toLocaleDateString("es-ES", { timeZone: zone }) ?? "";
+  const dateFromLabel = range?.from.toLocaleDateString(locale, { timeZone: zone, day:"numeric", month:"short", year:"numeric" }) ?? "";
+  const dateToLabel = range?.to.toLocaleDateString(locale, { timeZone: zone, day:"numeric", month:"short", year:"numeric" }) ?? "";
 
   const totalMs = filteredEntries.reduce(
     (acc, e) => acc + (e.duration_ms || 0),
@@ -127,13 +133,14 @@ export default function ReportsPage() {
     (ms / 3600000).toFixed(2).replace(".", ",") + "h";
 
   const exportCSV = () => {
-    const headers = ["Task", "Project", "Start", "Duration (h)", "Billable", "EUR/h", "Amount (EUR)"];
+    const headers = english ? ["Task", "Project", "Start", "Duration (h)", "Billable", "EUR/h", "Amount (EUR)"]
+      : ["Tarea", "Proyecto", "Inicio", "Duración (h)", "Facturable", "EUR/h", "Importe (EUR)"];
     const rows = filteredEntries.map((e) => [
       e.task,
-      e.projects?.name || "Sin proyecto",
-      new Date(e.start_time).toLocaleString("es-ES", { timeZone: zone }),
+      e.projects?.name || (english ? "No project" : "Sin proyecto"),
+      new Date(e.start_time).toLocaleString(locale, { timeZone: zone }),
       (e.duration_ms / 3600000).toFixed(2),
-      e.rate_cents ? "Yes" : "No",
+      e.rate_cents ? (english ? "Yes" : "Sí") : "No",
       e.rate_cents ? (e.rate_cents / 100).toFixed(2) : "",
       (amount(e) / 100).toFixed(2),
     ]);
@@ -142,7 +149,7 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `report-${filter}-${Date.now()}.csv`;
+    a.download = `${exportName}-${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -155,15 +162,28 @@ export default function ReportsPage() {
         <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
           <BarChart3 className="h-8 w-8 text-primary" /> Reports
         </h1>
+        <label className="flex items-center gap-2 text-sm">
+          Idioma del informe
+          <select className="min-h-11 rounded-lg border bg-background px-3 text-foreground"
+            value={english ? "en" : "es"} onChange={e => {
+              setEnglish(e.target.value === "en");
+              try { localStorage.setItem("tracker.pdfLanguage", e.target.value); } catch {}
+            }}>
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+        </label>
         {range && <>
         <Button onClick={exportCSV} variant="outline" className="gap-2">
           <Download className="h-4 w-4" /> Exportar CSV
         </Button>
         <ExportPDFButton
+          key={exportName+"-"+dateFromLabel+"-"+dateToLabel}
+          english={english}
           entries={filteredEntries}
           dateFrom={dateFromLabel}
           dateTo={dateToLabel}
-          fileName={`report-${filter}.pdf`}
+          fileName={`${exportName}-${filter}.pdf`}
         />
         </>}
       </div>

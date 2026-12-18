@@ -1,11 +1,12 @@
 "use client";
 import { Document, Page, Text, View, Image, pdf } from "@react-pdf/renderer";
 import { createClient } from "@/utils/supabase/client";
-import { amount, summarize } from "@/lib/billing";
+import { reportTasks, duration } from "../lib/reportTasks";
+import { summarize } from "@/lib/billing";
 import { quote, type Job } from "@/lib/budget";
 import { profile } from "./BusinessProfile";
 
-type Row = {task:string; duration_ms:number; rate_cents:number|null; start_time:string};
+type Row = {task:string; duration_ms:number; rate_cents:number|null};
 export async function logo(){
   const image=new window.Image();
   image.src="/emblema.webp";
@@ -28,7 +29,7 @@ export async function download(p:Job,kind:"report"|"quote"|"proforma",english:bo
   const rows:Row[]=[];
   const db=createClient();
   if(report) for(;;){
-    const {data,error}=await db.from("time_entries").select("task,start_time,duration_ms,rate_cents")
+    const {data,error}=await db.from("time_entries").select("task,duration_ms,rate_cents")
       .eq("user_id",owner.user_id).eq("project_id",p.id).is("trash_id",null)
       .order("start_time").order("id").range(rows.length,rows.length+499);
     if(error)throw error;
@@ -56,13 +57,12 @@ export async function download(p:Job,kind:"report"|"quote"|"proforma",english:bo
       <Text style={{fontSize:16,marginVertical:12}}>{p.name}</Text>
       {report?<View>
         <Text style={{marginBottom:12}}>{english?"Entire project":"Todo el proyecto"}  ·  {hours(totals.billed)} {english?"billable":"facturables"}  ·  {hours(totals.free)} {english?"non-billable":"no facturables"}</Text>
-        {rows.map((r,i)=><View key={i} wrap={false} style={{flexDirection:"row",fontSize:9,paddingVertical:6,borderBottom:"1 solid #dde6e7"}}>
-          <Text style={{width:80}}>{date(new Date(r.start_time))}</Text>
-          <Text style={{flex:1}}>{r.task}</Text>
-          <Text style={{width:60,textAlign:"right"}}>{hours(r.duration_ms)}</Text>
-          <Text style={{width:85,textAlign:"right"}}>{r.rate_cents?money(r.rate_cents)+"/h":english?"Non-billable":"No facturable"}</Text>
-          <Text style={{width:80,textAlign:"right"}}>{money(amount(r))}</Text>
-        </View>)}
+        {reportTasks(rows).flatMap(group=>group.tasks).map((task,i)=>
+          <View key={i} wrap={false} style={{flexDirection:"row",fontSize:10,paddingVertical:8,borderBottom:"1 solid #dde6e7"}}>
+            <Text style={{flex:1,paddingRight:12}}>{task.title}</Text>
+            <Text style={{width:75,textAlign:"right"}}>{duration(task.ms)}</Text>
+            <Text style={{width:90,textAlign:"right"}}>{money(summarize(task.rows).cents)}</Text>
+          </View>)}
       </View>:<View>
         <Text style={{marginBottom:14}}>{p.scope_text||""}</Text>
         <Text>{p.fixed_cents?(english?"Fixed price":"Precio cerrado"):hours(p.hour_units!*36000)+" × "+money(p.rate_cents!)+"/h"}</Text>
