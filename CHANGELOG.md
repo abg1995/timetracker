@@ -1,5 +1,14 @@
 # Time Tracker
 
+## 1.10.0 · Manual timer
+
+- Contador independiente con minutos de trabajo y descanso editables. La siguiente fase empieza al pulsar su botón. Reiniciar ciclo permite cambiar las duraciones.
+- Mantiene la cuenta durante la navegación interna, sin crear registros. Al recargar se restablece a 45 y 10 minutos.
+
+## 1.9.3 · Clientes en facturas
+
+- Al crear o editar un borrador puedes copiar el nombre de un cliente guardado o escribirlo manualmente. La lista excluye la papelera. El correo solo sirve para distinguir nombres similares.
+
 ## 1.9.2 · Idioma de exportación
 
 - Reports permite elegir español o inglés para PDF y CSV. La preferencia se comparte con Projects en este navegador. Los nombres y descripciones se conservan tal como se escribieron. El CSV sigue detallando las sesiones.

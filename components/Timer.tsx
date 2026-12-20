@@ -32,6 +32,7 @@ import {
   Check,
   CalendarDays,
   Hourglass,
+  TimerReset,
 } from "lucide-react";
 
 type Project = { rate_cents: number | null; id: string; name: string; color: string };
@@ -55,7 +56,7 @@ export default function Timer({
   userId: string;
 }) {
   const zone = useZone();
-  const [mode, setMode] = useState<"stopwatch" | "manual" | "pomodoro">("stopwatch");
+  const [mode, setMode] = useState<"stopwatch" | "manual" | "pomodoro" | "intervals">("stopwatch");
   const sync = useSync();
   const { timer, busy, change, refresh } = sync;
   const ready = sync.ready && sync.userId === userId;
@@ -159,7 +160,7 @@ export default function Timer({
     <Card className="max-w-3xl mx-auto" suppressHydrationWarning>
       <CardContent className="p-3 sm:p-6">
         {/* Toggle de modo */}
-        <div className="flex flex-wrap gap-2 mb-6 border-b border-border pb-4">
+        <div className="grid grid-cols-2 gap-2 mb-6 border-b border-border pb-4 sm:flex sm:flex-wrap [&>button]:min-h-11 [&>button]:px-1 [&>button]:text-xs sm:[&>button]:px-3 sm:[&>button]:text-sm">
           <Button
             variant={mode === "stopwatch" ? "default" : "ghost"}
             aria-pressed={mode === "stopwatch"}
@@ -184,13 +185,22 @@ export default function Timer({
           >
             <Hourglass className="h-4 w-4" /> Pomodoro
           </Button>
+          <Button
+            variant={mode === "intervals" ? "default" : "ghost"}
+            aria-pressed={mode === "intervals"}
+            onClick={() => setMode("intervals")}
+            className="gap-2"
+          >
+            <TimerReset className="h-4 w-4" /> Manual timer
+          </Button>
         </div>
 
+        {mode === "intervals" && <Pomodoro manual />}
         <div hidden={mode !== "pomodoro"}>
           <Pomodoro />
         </div>
 
-        <div className={mode === "pomodoro" ? "hidden" : "flex flex-col gap-4"}>
+        <div className={mode === "pomodoro" || mode === "intervals" ? "hidden" : "flex flex-col gap-4"}>
           {mode === "stopwatch" && !ready && (
             <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span>Cronómetro pendiente de sincronización</span>

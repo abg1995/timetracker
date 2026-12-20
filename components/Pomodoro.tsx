@@ -26,14 +26,24 @@ function playChime(audio: AudioContext) {
   }
 }
 
-function usePomodoroTimer() {
+function usePomodoroTimer(manual = false) {
+  const [work, setWork] = useState("45");
+  const [rest, setRest] = useState("10");
+  const valid = [work, rest].every(v => /^\d{1,3}$/.test(v) && Number(v) > 0);
+  const lengths = manual ? {
+    focus: valid ? Number(work) * 60_000 : 0,
+    break: valid ? Number(rest) * 60_000 : 0,
+    long: 0,
+  } : durations;
   const [phase, setPhase] = useState<Phase>("focus");
-  const [remainingMs, setRemainingMs] = useState(durations.focus);
+  const [remainingMs, setRemainingMs] = useState(lengths.focus);
   const [deadline, setDeadline] = useState<number | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const [round, setRound] = useState(1);
-  const nextPhase = phase !== "focus" ? "focus" : round === 4 ? "long" : "break";
-  const finished = remainingMs === 0;
+  const nextPhase = phase !== "focus" ? "focus" : !manual && round === 4 ? "long" : "break";
+  const [started, setStarted] = useState(false);
+  const finished = started && remainingMs === 0;
+  const shown = started ? remainingMs : lengths[phase];
 
   useEffect(() => {
     if (deadline === null) return;
@@ -48,7 +58,7 @@ function usePomodoroTimer() {
       completed = true;
       setDeadline(null);
       showToast(
-        phase === "focus" ? "Concentración terminada" : "Descanso terminado",
+        (manual ? "Manual timer · " : "Pomodoro · ") + (phase === "focus" ? "Trabajo terminado" : "Descanso terminado"),
         "success",
       );
       const context = audio.current;
@@ -62,7 +72,7 @@ function usePomodoroTimer() {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [deadline, phase]);
+  }, [deadline, phase, manual]);
 
   useEffect(() => () => {
     const context = audio.current;
@@ -89,9 +99,11 @@ function usePomodoroTimer() {
       // The visual completion notice still works without browser audio.
     }
 
-    const duration = finished ? durations[nextPhase] : remainingMs;
+    if (!valid) return;
+    const duration = finished ? lengths[nextPhase] : shown;
+    setStarted(true);
     if (finished) {
-      if (nextPhase === "focus") setRound(round % 4 + 1);
+      if (nextPhase === "focus") setRound(manual ? round + 1 : round % 4 + 1);
       setPhase(nextPhase);
     }
     setRemainingMs(duration);
@@ -100,38 +112,68 @@ function usePomodoroTimer() {
 
   function reset() {
     setDeadline(null);
-    setRemainingMs(durations[phase]);
+    setStarted(false);
+    if (manual) {
+      setPhase("focus");
+      setRound(1);
+    }
+    setRemainingMs(lengths[manual ? "focus" : phase]);
   }
 
-  return { round, phase, remainingMs, deadline, nextPhase, finished, handleToggle, reset };
+  return { work, rest, setWork, setRest, valid, started, lengths, round, phase, remainingMs: shown, deadline, nextPhase, finished, handleToggle, reset };
 }
 
 const PomodoroContext = createContext<ReturnType<typeof usePomodoroTimer> | null>(null);
 
+const ManualContext = createContext<ReturnType<typeof usePomodoroTimer> | null>(null);
+
 export function PomodoroProvider({ children }: { children: ReactNode }) {
   const timer = usePomodoroTimer();
-  return <PomodoroContext.Provider value={timer}>{children}</PomodoroContext.Provider>;
+  const custom = usePomodoroTimer(true);
+  return <PomodoroContext.Provider value={timer}>
+    <ManualContext.Provider value={custom}>{children}</ManualContext.Provider>
+  </PomodoroContext.Provider>;
 }
 
-export default function Pomodoro() {
-  const timer = useContext(PomodoroContext);
+export default function Pomodoro({ manual = false }: { manual?: boolean }) {
+  const timer = useContext(manual ? ManualContext : PomodoroContext);
   if (!timer) throw new Error("Pomodoro requires PomodoroProvider");
   const { round, phase, remainingMs, deadline, nextPhase, finished, handleToggle, reset } = timer;
 
+  const {work,rest,setWork,setRest,valid,started,lengths} = timer;
   const seconds = Math.ceil(remainingMs / 1000);
   const display = [
     Math.floor(seconds / 60),
     seconds % 60,
   ].map((value) => String(value).padStart(2, "0")).join(":");
-  const phaseLabel = phase === "focus" ? "Concentración" : phase === "long" ? "Descanso largo" : "Descanso corto";
+  const phaseLabel = manual ? (phase === "focus" ? "Trabajo" : "Descanso") : phase === "focus" ? "Concentración" : phase === "long" ? "Descanso largo" : "Descanso corto";
   const buttonLabel = deadline !== null
     ? "Pausar"
     : finished
-      ? (nextPhase === "focus" ? "Iniciar concentración" : nextPhase === "long" ? "Descanso largo · 15 min" : "Descanso · 5 min")
-      : remainingMs === durations[phase] ? "Iniciar" : "Reanudar";
+      ? manual ? (nextPhase === "focus" ? "Iniciar trabajo" : "Iniciar descanso")
+      : (nextPhase === "focus" ? "Iniciar concentración" : nextPhase === "long" ? "Descanso largo · 15 min" : "Descanso · 5 min")
+      : started ? "Reanudar" : "Iniciar";
 
   return (
-    <section aria-label="Temporizador Pomodoro" className="rounded-lg border border-border bg-muted p-4 text-center sm:p-8">
+    <section aria-label={manual ? "Manual timer" : "Temporizador Pomodoro"} className="rounded-lg border border-border bg-muted p-4 text-center sm:p-8">
+      {manual ? <>
+        <div className="mx-auto mb-5 grid max-w-sm grid-cols-2 gap-3">
+          {(["Trabajo", "Descanso"] as const).map((name,i) => (
+            <label key={name} className="min-w-0 text-sm text-muted-foreground">
+              {name} (min)
+              <input type="number" inputMode="numeric" min={1} max={999} step={1}
+                className="mt-1 w-full rounded-lg border bg-background px-2 py-2 text-center text-lg font-semibold text-foreground disabled:opacity-75"
+                disabled={started} value={i ? rest : work}
+                onChange={e => (i ? setRest : setWork)(e.target.value)} />
+            </label>
+          ))}
+        </div>
+        {!valid && <p role="alert">Introduce entre 1 y 999 minutos enteros en cada campo.</p>}
+        <p className="font-semibold">{phaseLabel} · Ciclo {round}</p>
+        {valid && <p className="text-sm text-muted-foreground">
+          Después, {nextPhase === "focus" ? work + " min de trabajo" : rest + " min de descanso"}
+        </p>}
+      </> : <>
       <p className="text-sm font-semibold text-foreground">{phaseLabel} · Bloque {round} de 4</p>
       <div aria-hidden="true" className="flex justify-center gap-2 my-3">
         {[1, 2, 3, 4].map(n => (
@@ -141,21 +183,22 @@ export default function Pomodoro() {
       <p className="text-sm text-muted-foreground">
         {nextPhase === "focus" ? "Después, 25 min de concentración" : nextPhase === "long" ? "Después, 15 min de descanso largo" : "Después, 5 min de descanso"}
       </p>
+      </>}
       <div
         role="timer"
         className="mt-2 font-mono text-[clamp(3rem,16vw,7rem)] leading-none font-bold tracking-tight tabular-nums text-foreground"
       >
-        {display}
+        {valid ? display : "--:--"}
       </div>
       <div className="mx-auto mt-5 h-2 max-w-sm overflow-hidden rounded-full bg-background" aria-hidden="true">
         <div
           className={phase === "focus" ? "h-full bg-primary" : "h-full bg-emerald-500"}
-          style={{ width: `${(remainingMs / durations[phase]) * 100}%` }}
+          style={{ width: `${(remainingMs / (lengths[phase] || 1)) * 100}%` }}
         />
       </div>
       {finished && <p className="mt-4 text-sm text-muted-foreground" role="status">{phaseLabel} · Fin del tiempo</p>}
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <Button size="lg" className="min-h-11 gap-2" onClick={handleToggle}>
+        <Button size="lg" className="min-h-11 gap-2" disabled={!valid} onClick={handleToggle}>
           {deadline !== null ? <Pause /> : <Play />}
           {buttonLabel}
         </Button>
@@ -164,11 +207,12 @@ export default function Pomodoro() {
           variant="outline"
           className="min-h-11 gap-2"
           onClick={reset}
-          disabled={remainingMs === durations[phase] && deadline === null}
+          disabled={!started}
         >
-          <RotateCcw /> Reiniciar fase
+          <RotateCcw /> {manual ? "Reiniciar ciclo" : "Reiniciar fase"}
         </Button>
       </div>
+      {manual && started && <p className="mt-3 text-xs text-muted-foreground">Reinicia el ciclo para editar los minutos.</p>}
     </section>
   );
 }

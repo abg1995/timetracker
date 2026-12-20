@@ -20,6 +20,68 @@ const main = btn + " bg-primary text-primary-foreground";
 const input = btn + " block bg-background w-full min-w-0";
 const card = "rounded-2xl bg-card border p-4 space-y-4 break-words";
 type Project = { id: string; name: string; clients: { name: string } | null };
+type SavedClient = { id: string; name: string; email: string | null };
+
+function ClientPicker({ onPick }: { onPick: (name: string) => void }) {
+  const [clients, setClients] = useState<SavedClient[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    let active = true;
+    async function fetchClients() {
+      const db = createClient();
+      const { data: { user } } = await db.auth.getUser();
+      if (!user) throw new Error();
+      const rows: SavedClient[] = [];
+      while (active) {
+        const { data, error } = await db.from("clients")
+          .select("id,name,email")
+          .eq("user_id", user.id)
+          .is("trash_id", null)
+          .order("name")
+          .order("id")
+          .range(rows.length, rows.length + 499);
+        if (error) throw error;
+        if (!data.length) break;
+        rows.push(...data);
+        if (data.length < 500) break;
+      }
+      if (active) {
+        setClients(rows);
+        setStatus("ready");
+      }
+    }
+    fetchClients().catch(() => { if (active) setStatus("error"); });
+    return () => { active = false; };
+  }, []);
+
+  if (status === "error") return (
+    <p role="status">No se pudo cargar la lista. Puedes escribir el nombre manualmente.</p>
+  );
+  if (status === "ready" && !clients.length) return null;
+  return (
+    <label className="block min-w-0">
+      Clientes guardados
+      <select
+        className={input}
+        disabled={status === "loading"}
+        value=""
+        onChange={e => {
+          const client = clients.find(c => c.id === e.target.value);
+          if (client) onPick(client.name);
+        }}
+      >
+        <option value="" disabled>
+          {status === "loading" ? "Cargando…" : "Seleccionar para rellenar el nombre"}
+        </option>
+        {clients.map(c => (
+          <option key={c.id} value={c.id}>{c.name}{c.email ? " · " + c.email : ""}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export default function Invoices() {
   const db = createClient(),
     zone = useZone();
@@ -222,14 +284,18 @@ export default function Invoices() {
           <h2 className="font-bold">
             Borrador · EUR {edit.source && " · " + edit.source}
           </h2>
-          <label className="block">
-            Cliente
-            <input
-              className={input}
-              value={edit.client}
-              onChange={(e) => patch({ client: e.target.value })}
-            />
-          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <ClientPicker onPick={client => patch({ client })} />
+            <label className="block min-w-0">
+              Nombre en la factura
+              <input
+                className={input}
+                placeholder="Escribe o selecciona un cliente"
+                value={edit.client}
+                onChange={(e) => patch({ client: e.target.value })}
+              />
+            </label>
+          </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <label>
               Emisión
