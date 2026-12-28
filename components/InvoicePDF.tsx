@@ -1,7 +1,9 @@
 "use client";
-import { Document, Page, Text, View, Image, pdf } from "@react-pdf/renderer";
+import { Document, Page, Text, View, pdf } from "@react-pdf/renderer";
 import { logo } from "./ProjectPDF";
-import { totals, type Invoice } from "@/lib/invoices";
+import Letterhead from "./Letterhead";
+import { duration } from "@/lib/reportTasks";
+import { groupInvoiceLines, totals, type Invoice } from "@/lib/invoices";
 export async function downloadInvoice(r: Invoice, en: boolean) {
   const b = r.body,
     o = b.owner,
@@ -26,31 +28,7 @@ export async function downloadInvoice(r: Invoice, en: boolean) {
           color: "#063B50",
         }}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            borderBottom: "2 solid #B99A59",
-            paddingBottom: 15,
-            marginBottom: 16,
-          }}
-        >
-          {img && (
-            <Image
-              src={img}
-              style={{ width: 72, height: 72, marginRight: 16 }}
-            />
-          )}
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 20, fontFamily: "Times-Bold" }}>
-              {o.full_name}
-            </Text>
-            <Text>{o.brand}</Text>
-            <Text>
-              {[o.email, o.phone, o.website].filter(Boolean).join(" · ")}
-            </Text>
-            <Text>{b.issuer}</Text>
-          </View>
-        </View>
+        <Letterhead o={o} img={img} issuer={b.issuer} />
         <Text style={{ fontSize: 21, marginBottom: 8 }}>{title}</Text>
         {r.status !== "sent" && (
           <Text fixed style={{ color: "#ae2433", fontSize: 16 }}>
@@ -74,7 +52,7 @@ export async function downloadInvoice(r: Invoice, en: boolean) {
         <Text style={{ marginVertical: 15 }}>
           {en ? "Services" : "Servicios"} {b.source}
         </Text>
-        {b.lines.map((l, i) => (
+        {groupInvoiceLines(b.lines).map((l, i) => (
           <View
             key={i}
             wrap={false}
@@ -86,17 +64,9 @@ export async function downloadInvoice(r: Invoice, en: boolean) {
           >
             <Text style={{ flex: 1 }}>
               {l.title}
-              {l.ms
-                ? " · " +
-                  (l.ms / 3600000).toLocaleString(lang, {
-                    maximumFractionDigits: 4,
-                  }) +
-                  " h × " +
-                  money(l.rate!) +
-                  "/h"
-                : ""}
             </Text>
-            <Text style={{ width: 110, textAlign: "right" }}>
+            <Text style={{ width: 74, textAlign: "right" }}>{l.ms ? duration(l.ms) : ""}</Text>
+            <Text style={{ width: 80, textAlign: "right" }}>
               {money(l.cents)}
             </Text>
           </View>

@@ -1,5 +1,9 @@
 # Time Tracker
 
+## 1.11.0 · Documentos por tarea
+
+- Informes con membrete comercial y facturas agrupadas por tarea. Importación por proyecto y mes sin perder las reservas individuales.
+
 ## 1.10.0 · Manual timer
 
 - Contador independiente con minutos de trabajo y descanso editables. La siguiente fase empieza al pulsar su botón. Reiniciar ciclo permite cambiar las duraciones.

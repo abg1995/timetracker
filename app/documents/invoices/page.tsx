@@ -1,4 +1,6 @@
 "use client";
+import { groupInvoiceLines } from "@/lib/invoices";
+import { duration } from "@/lib/reportTasks";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -93,6 +95,7 @@ export default function Invoices() {
   const [projects, options] = useState<Project[]>([]),
     [sessions, choices] = useState<Line[]>([]);
   const [now, clock] = useState(new Date());
+  const [month,setMonth] = useState("");
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: zone }).format(
     now,
   );
@@ -128,6 +131,7 @@ export default function Invoices() {
     list(data);
   }
   function open(body: Body, r?: Invoice) {
+    setMonth("");
     set(body);
     select(r);
     choices([]);
@@ -235,12 +239,9 @@ export default function Invoices() {
         if (!reserved.has(x.id) && amount(x) > 0)
           lines.push({
             entry: x.id,
-            title:
-              new Date(x.start_time).toLocaleDateString("sv-SE", {
-                timeZone: zone,
-              }) +
-              " · " +
-              x.task,
+            title: x.task || "—",
+            projectId: id,
+            month: new Date(x.start_time).toLocaleDateString("sv-SE", {timeZone:zone}).slice(0,7),
             cents: amount(x),
             ms: x.duration_ms,
             rate: x.rate_cents,
@@ -255,6 +256,8 @@ export default function Invoices() {
       });
   }
   const patch = (values: Partial<Body>) => edit && set({ ...edit, ...values });
+  const used = new Set(edit?.lines.map(l=>l.entry));
+  const available = sessions.filter(l=>!used.has(l.entry) && (!month || month===l.month));
   const sum = edit && totals(edit.lines, edit.tax);
   return (
     <div className="max-w-4xl mx-auto space-y-5">
@@ -362,7 +365,7 @@ export default function Invoices() {
             </label>
           </details>
           <h3 className="font-semibold">Servicios</h3>
-          {edit.lines.map((l, i) => (
+          {groupInvoiceLines(edit.lines).map((l, i) => (
             <div className="flex gap-2 items-center flex-wrap" key={i}>
               <input
                 aria-label="Servicio"
@@ -371,16 +374,16 @@ export default function Invoices() {
                 onChange={(e) =>
                   patch({
                     lines: edit.lines.map((a, j) =>
-                      j === i ? { ...a, title: e.target.value } : a,
+                      l.indices.includes(j) ? { ...a, title: e.target.value } : a,
                     ),
                   })
                 }
               />
-              <span>{money(l.cents)}</span>
+              <span>{l.ms ? duration(l.ms)+" · " : ""}{money(l.cents)}</span>
               <button
                 className={btn}
                 onClick={() =>
-                  patch({ lines: edit.lines.filter((_, j) => i !== j) })
+                  patch({ lines: edit.lines.filter((_, j) => !l.indices.includes(j)) })
                 }
               >
                 Quitar
@@ -434,19 +437,23 @@ export default function Invoices() {
             </select>
           </label>
           {sessions.length > 0 && (
-            <div className="max-h-56 overflow-auto">
-              {sessions
-                .filter((l) => !edit.lines.some((a) => a.entry === l.entry))
-                .map((l) => (
-                  <button
-                    key={l.entry}
-                    className={btn + " block w-full text-left"}
-                    onClick={() => patch({ lines: [...edit.lines, l] })}
-                  >
-                    + {l.title} · {(l.ms! / 3600000).toFixed(2)} h ·{" "}
-                    {money(l.cents)}
+            <div className="space-y-2">
+              <label className="block">Mes (vacío para todos)
+                <input type="month" className={input} value={month} onChange={e=>setMonth(e.target.value)} />
+              </label>
+              {available.length ? <button type="button" className={btn}
+                onClick={()=>patch({lines:[...edit.lines,...available]})}>
+                Añadir todas las tareas {month || "(todos los meses)"}
+              </button> : <p>Sin tareas disponibles para esta selección.</p>}
+              <div className="max-h-56 overflow-auto">
+                {groupInvoiceLines(available).map(l=>(
+                  <button type="button" key={l.lines[0].entry}
+                    className={btn+" block w-full text-left"}
+                    onClick={()=>patch({lines:[...edit.lines,...l.lines]})}>
+                    + {l.title} · {duration(l.ms)} · {money(l.cents)}
                   </button>
                 ))}
+              </div>
             </div>
           )}
           <p>
@@ -519,9 +526,9 @@ export default function Invoices() {
               </p>
               <details>
                 <summary>Servicios y pagos</summary>
-                {r.body.lines.map((l, i) => (
+                {groupInvoiceLines(r.body.lines).map((l, i) => (
                   <p key={i}>
-                    {l.title} · {money(l.cents)}
+                    {l.title} · {l.ms ? duration(l.ms)+" · " : ""}{money(l.cents)}
                   </p>
                 ))}
                 {r.payments.map((p, i) => (
